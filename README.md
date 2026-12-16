@@ -3,6 +3,8 @@
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
 macOS 14+ · Apple silicon and Intel · 1.1.1 Alpha · Build 113</p>
 
+**[Download Asaph 1.1.1 Alpha for Mac](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.1-alpha.1/Asaph-1.1.1-Alpha-113-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.1-alpha.1)
+
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
 [Report a bug](https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml) · [Browse known issues](https://github.com/RadiantEternity/Asaph/issues) · [Report a security issue privately](https://github.com/RadiantEternity/Asaph/security/advisories/new)
@@ -20,7 +22,7 @@ Build a Sunday playlist, cue the next lyric and keep a motion background running
 
 ## Try the alpha
 
-[Build from source](CONTRIBUTING.md) on a Mac. Build 113 is a source preview. The earlier 1.1.1 build 112 also has alpha status, even though its interface predates the Alpha badge. Apple signing and notarization of build 112 do not cover build 113.
+Radiant Eternity signed build 113 and Apple notarized it. Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 113. Developers can [build from source](CONTRIBUTING.md).
 
 Back up `~/Library/Application Support/Asaph Community` before opening a new build. There are no paid features or subscriptions.
 

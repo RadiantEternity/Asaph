@@ -8,7 +8,7 @@ In build 113, choose **Help → Report a Bug on GitHub…** or use **About Asaph
 
 ## Getting started on macOS 14 or later
 
-Quit older builds and back up `~/Library/Application Support/Asaph Community`. Follow CONTRIBUTING.md in the source repository to build the alpha. Keep **Evening Tide.mp4** for the motion background exercise.
+Quit older builds and back up `~/Library/Application Support/Asaph Community`. [Download Asaph 1.1.1 Alpha for Mac](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.1-alpha.1/Asaph-1.1.1-Alpha-113-Mac.zip), unzip it and drag **Asaph.app** to **Applications**. Open it and confirm build 113 under **About Asaph**. Keep **Evening Tide.mp4** for the motion background exercise.
 
 A new library starts with sample content. Existing Asaph Community libraries reopen automatically. All external outputs start off. Keep a backup presentation system available during rehearsal.
 

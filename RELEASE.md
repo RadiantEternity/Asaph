@@ -8,7 +8,7 @@ In build 113, choose **Help → Report a Bug on GitHub…** or use **About Asaph
 
 ## Availability
 
-Build 113 adds an Alpha badge on the console, the build number in About Asaph and direct links to the GitHub bug form. [Build from source](CONTRIBUTING.md) for rehearsal. The existing v1.1.1 tag identifies build 112, also considered alpha. Its notarization applies only to that earlier binary.
+Build 113 adds an Alpha badge on the console, the build number in About Asaph and direct links to the GitHub bug form. [Download Asaph 1.1.1 Alpha for Mac](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.1-alpha.1/Asaph-1.1.1-Alpha-113-Mac.zip). Radiant Eternity signed build 113 and Apple notarized it. [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.1-alpha.1).
 
 ## First rehearsal
 
