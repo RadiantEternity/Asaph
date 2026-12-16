@@ -1,0 +1,30 @@
+.build/
+Release-*/
+*.app/
+*.zip
+.DS_Store
+*.dSYM/
+*.p12
+*.p8
+*.key
+.env*
+*.mobileprovision
+library.json
+catalog.json
+Backups/
+Media/
+*.pro
+*.onsong
+
+# Finder-extracted release kits are never source files.
+/Asaph-*-Mac/
+/Asaph-*-Source/
+*.provisionprofile
+*.cer
+*.pem
+*.keychain*
+
+# Local release metadata and certificate requests
+/Asaph-*-Release-SHA256.txt
+*.certSigningRequest
+*.pfx

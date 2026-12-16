@@ -1,0 +1,7 @@
+*.pdf binary
+*.icns binary
+*.png binary
+*.mp4 binary
+*.sqlite binary
+*.sh text eol=lf
+SDK/** linguist-vendored -whitespace
