@@ -1,0 +1,76 @@
+name: Bug report
+description: Tell Radiant Eternity what went wrong in Asaph Alpha.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** Please use sample slides. Remove names, licensed lyrics, account details, local paths and private media from screenshots or logs.
+        For security problems, [report privately](https://github.com/RadiantEternity/Asaph/security/advisories/new).
+        If a problem happened live, wait until rehearsal to try it again.
+  - type: input
+    id: version
+    attributes:
+      label: Asaph version and build
+      description: Look under Asaph → About Asaph. If unknown, tell us where you got the app.
+      placeholder: "1.1.1 Alpha, build 113"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and macOS version
+      placeholder: "Mac mini M1, macOS 15.5"
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How did this affect you?
+      options:
+        - Presentation stopped or app crashed
+        - Wrong or missing content on a screen
+        - Problem with a workaround
+        - Minor issue
+        - Other or unsure
+    validations:
+      required: true
+  - type: dropdown
+    id: outputs
+    attributes:
+      label: Which screens were affected?
+      multiple: true
+      options:
+        - Operator console
+        - Audience
+        - Stage
+        - Stream or lower thirds
+        - Blackmagic Monitor 3G
+        - No external displays
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you doing?
+      description: List the steps or the last action you remember. Can you repeat it?
+      placeholder: |
+        1. Open Amazing Grace and turn on Cue first.
+        2. Select verse two and press Space.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include any error message and what you saw on each screen.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Optional details or redacted screenshots
+      description: For display problems, include adapters, driver versions and frame rates if known. Please leave out sensitive details.
