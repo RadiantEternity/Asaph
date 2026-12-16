@@ -15,6 +15,7 @@ let screenMint=Color(red:0.38,green:0.91,blue:0.77)
 let surface=deskColor(0xFFFFFF,0x181A21)
 let base=deskColor(0xF2F3F7,0x0F1015)
 let muted=deskColor(0x545A6B,0xB7BBC9)
+let bugReportURL=URL(string:"https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml")!
 let developerURL=URL(string:"https://www.radianteternity.org/")!
 let themes=["Dusk","Ocean","Ember","Black"]
 let samples=[
@@ -515,6 +516,7 @@ struct Routing:View{
                 }
             }
             CommandGroup(replacing:.help){
+                Link("Report a Bug on GitHub…",destination:bugReportURL)
                 Link("Radiant Eternity",destination:developerURL)
                 Button("Asaph Features"){
                     if let url=Bundle.main.url(forResource:"Asaph Features",withExtension:"pdf"){NSWorkspace.shared.open(url)}

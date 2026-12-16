@@ -126,7 +126,8 @@ import SwiftUI
         try snap(Routing(b:damaged),590,655,"StreamSetup")
         try snap(Console(b:damaged),1430,890,"Cued")
         try snap(Console(b:damaged),1430,890,"Daylight",.light)
-        try snap(AboutAsaph(),400,355,"About",.light)
+        precondition(bugReportURL.absoluteString == "https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml")
+        try snap(AboutAsaph(),400,390,"About",.light)
         precondition(damaged.program?.index==4 && damaged.queued==5)
         damaged.selected=samples[0].id
         precondition(damaged.queued==nil)

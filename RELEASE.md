@@ -1,12 +1,14 @@
-# Asaph 1.1.1 · Build 112
+# Asaph 1.1.1 Alpha · Build 113
 
-Free, open-source presentation software for macOS 14 and later. Developed by [Radiant Eternity](https://www.radianteternity.org/).
+**Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
-## Download
+[Report a bug](https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml) · [Browse known issues](https://github.com/RadiantEternity/Asaph/issues) · [Report a security issue privately](https://github.com/RadiantEternity/Asaph/security/advisories/new)
 
-Choose **Asaph-1.1.1-Mac.zip** for Apple silicon or Intel. Extract the ZIP, drag **Asaph.app** to **Applications**, then open the sample playlist with outputs off. The application is signed by Radiant Eternity and notarized by Apple.
+In build 113, choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
 
-The archive includes a volunteer guide, sample motion background, OnSong instructions and license notices. **Asaph-1.1.1-Source.zip** contains the corresponding source and build instructions.
+## Availability
+
+Build 113 adds an Alpha badge on the console, the build number in About Asaph and direct links to the GitHub bug form. [Build from source](CONTRIBUTING.md) for rehearsal. The existing v1.1.1 tag identifies build 112, also considered alpha. Its notarization applies only to that earlier binary.
 
 ## First rehearsal
 

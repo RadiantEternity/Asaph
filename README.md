@@ -1,7 +1,13 @@
 <p align="center"><img src="AsaphMark.png" width="96" alt="Asaph"></p>
-<h1 align="center">Asaph</h1>
+<h1 align="center">Asaph Alpha</h1>
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
-macOS 14+ · Apple silicon and Intel · 1.1.1 · Signed and notarized</p>
+macOS 14+ · Apple silicon and Intel · 1.1.1 Alpha · Build 113</p>
+
+**Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
+
+[Report a bug](https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml) · [Browse known issues](https://github.com/RadiantEternity/Asaph/issues) · [Report a security issue privately](https://github.com/RadiantEternity/Asaph/security/advisories/new)
+
+In build 113, choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
 
 <p align="center"><a href="Start%20Here.md">Get started</a> · <a href="Asaph%20Features.pdf">Feature guide</a> · <a href="CONTRIBUTING.md">Build and contribute</a> · <a href="RELEASE.md">Release notes</a></p>
 
@@ -12,13 +18,11 @@ macOS 14+ · Apple silicon and Intel · 1.1.1 · Signed and notarized</p>
 
 Build a Sunday playlist, cue the next lyric and keep a motion background running across verses. Send full slides to the room, current and next lines to the stage, and lower thirds to your stream. One Mac can run the console without any external displays connected.
 
-## Install Asaph
+## Try the alpha
 
-1. Open **Releases → Asaph 1.1.1 → Assets** and download **Asaph-1.1.1-Mac.zip**. The Source archives are for developers.
-2. Unzip the download and drag **Asaph.app** to **Applications**. Keep the included guides and sample video for rehearsal.
-3. Open Asaph. All outputs start off. If macOS blocks the app, keep security protections enabled and check the download against the release checksum.
+[Build from source](CONTRIBUTING.md) on a Mac. Build 113 is a source preview. The earlier 1.1.1 build 112 also has alpha status, even though its interface predates the Alpha badge. Apple signing and notarization of build 112 do not cover build 113.
 
-The Mac release is signed by Radiant Eternity and notarized by Apple. Local builds use an ad hoc signature. Asaph stores your library in `~/Library/Application Support/Asaph Community`. There are no paid features or subscriptions.
+Back up `~/Library/Application Support/Asaph Community` before opening a new build. There are no paid features or subscriptions.
 
 ## Rehearse in a minute
 

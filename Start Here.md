@@ -1,12 +1,14 @@
-# Asaph 1.1.1 for Mac
+# Asaph 1.1.1 Alpha for Mac
 
-Free and open source · Developed by [Radiant Eternity](https://www.radianteternity.org/)
+**Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
-## Install on macOS 14 or later
+[Report a bug](https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml) · [Browse known issues](https://github.com/RadiantEternity/Asaph/issues) · [Report a security issue privately](https://github.com/RadiantEternity/Asaph/security/advisories/new)
 
-1. Download **Asaph-1.1.1-Mac.zip** from the GitHub release. The app inside is signed by Radiant Eternity and notarized by Apple.
-2. Quit older builds. If upgrading, first copy `~/Library/Application Support/Asaph Community` to a backup drive.
-3. Unzip the download. Drag **Asaph.app** to **Applications** and open it there. Keep **Evening Tide.mp4** for the motion background exercise. Leave macOS security protections enabled.
+In build 113, choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
+
+## Getting started on macOS 14 or later
+
+Quit older builds and back up `~/Library/Application Support/Asaph Community`. Follow CONTRIBUTING.md in the source repository to build the alpha. Keep **Evening Tide.mp4** for the motion background exercise.
 
 A new library starts with sample content. Existing Asaph Community libraries reopen automatically. All external outputs start off. Keep a backup presentation system available during rehearsal.
 

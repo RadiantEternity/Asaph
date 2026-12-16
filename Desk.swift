@@ -14,12 +14,15 @@ struct AboutAsaph:View {
             VStack(spacing:5){
                 Text("Asaph").font(.system(size:32,weight:.bold))
                 Text("Presentation software for churches.").font(.title3)
-                Text("Version 1.1.1  ·  Free and open source").foregroundStyle(muted)
+                Text("1.1.1 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "113")).fontWeight(.semibold).foregroundStyle(amber)
+                Text("For rehearsal. Keep a backup ready.").foregroundStyle(muted)
             }
             Divider()
             Link("Developed by Radiant Eternity ↗",destination:developerURL).foregroundStyle(lilac)
             HStack{
                 Button("License"){if let url=Bundle.main.url(forResource:"LICENSE",withExtension:"txt"){NSWorkspace.shared.open(url)}}
+                Spacer()
+                Link("Report a Bug ↗",destination:bugReportURL).help("Opens a public GitHub form. No logs are sent automatically.")
                 Spacer()
                 Button("Done"){dismiss()}.keyboardShortcut(.defaultAction)
             }
@@ -74,7 +77,10 @@ struct DeskHeader:View{
         HStack(spacing:9){
             AsaphMark()
             VStack(alignment:.leading,spacing:0){
-                Text("Asaph").font(.system(size:21,weight:.bold))
+                HStack(spacing:4){
+                    Text("Asaph").font(.system(size:20,weight:.bold))
+                    Text("ALPHA").font(.system(size:9,weight:.bold)).foregroundStyle(amber).padding(.horizontal,4).padding(.vertical,2).background(amber.opacity(0.14),in:Capsule())
+                }
                 Text("Radiant Eternity").font(.system(size:11,weight:.medium)).foregroundStyle(muted)
             }.fixedSize()
             Divider().frame(height:22).padding(.horizontal,8)
