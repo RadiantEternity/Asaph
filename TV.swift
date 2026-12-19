@@ -229,7 +229,7 @@ private struct RouteRow:View {
             Spacer()
             if let status {Text(status).foregroundStyle(muted)}
             else {
-                Picker("Feed for "+name,selection:Binding<Feed?>(get:{current},set:assign)){
+                Picker("Feed for "+name,selection:Binding<Feed?>(get:{current},set:{ value in assign(value) })){
                     Text("Off").tag(Feed?.none)
                     ForEach(Feed.allCases){f in Text(f.rawValue).tag(Optional(f))}
                 }.labelsHidden().frame(width:174)
