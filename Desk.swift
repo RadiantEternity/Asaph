@@ -14,7 +14,7 @@ struct AboutAsaph:View {
             VStack(spacing:5){
                 Text("Asaph").font(.system(size:32,weight:.bold))
                 Text("Presentation software for churches.").font(.title3)
-                Text("1.1.1 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "113")).fontWeight(.semibold).foregroundStyle(amber)
+                Text("1.1.2 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "114")).fontWeight(.semibold).foregroundStyle(amber)
                 Text("For rehearsal. Keep a backup ready.").foregroundStyle(muted)
             }
             Divider()

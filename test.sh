@@ -14,5 +14,5 @@ cp '.build/fixtures/01 - Song One.onsong' '.build/fixtures/10 - Reprise.onsong'
 zip -jq .build/set.zip .build/fixtures/*
 swiftc -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -framework AppKit -module-cache-path .build/cache Import.swift Playlists.swift SetTests.swift -o .build/settests
 .build/settests "$@"
-swiftc -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -framework AppKit -module-cache-path .build/cache Import.swift Bible.swift BibleTests.swift -o .build/bibletest
+swiftc -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -framework AppKit -module-cache-path .build/cache Import.swift Bible.swift BibleXML.swift BibleTests.swift -o .build/bibletest
 .build/bibletest Scripture/Bible.sqlite

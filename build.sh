@@ -25,7 +25,7 @@ for arch in arm64 x86_64; do
   fi
   clang++ -O2 -std=c++17 -target "$target" -ISDK -c Monitor.cpp -o ".build/tv-$arch.o"
   clang++ -O2 -std=c++17 -target "$target" -ISDK -c SDK/DeckLinkAPIDispatch.cpp -o ".build/dispatch-$arch.o"
-  swiftc -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -import-objc-header Monitor.h -lc++ ".build/tv-$arch.o" ".build/dispatch-$arch.o" TV.swift -sdk "$(bash mac-sdk.sh)" -target "$target" -module-cache-path .build/cache Import.swift Bible.swift ScriptureUI.swift Playlists.swift SetUI.swift Studio.swift Desk.swift Layers.swift Service.swift Recovery.swift Media.swift Asaph.swift -o "$stage/$arch"
+  swiftc -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -import-objc-header Monitor.h -lc++ ".build/tv-$arch.o" ".build/dispatch-$arch.o" TV.swift -sdk "$(bash mac-sdk.sh)" -target "$target" -module-cache-path .build/cache Import.swift Bible.swift BibleXML.swift ScriptureUI.swift Playlists.swift SetUI.swift Studio.swift Desk.swift Layers.swift Service.swift Recovery.swift Media.swift Asaph.swift -o "$stage/$arch"
 done
 if [[ -n "$sdk" ]]; then
   lipo -create "$stage/atem-arm64" "$stage/atem-x86_64" -output "$bin/ATEM"

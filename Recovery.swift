@@ -207,14 +207,14 @@ struct Checkup:View{
     }
     var body:some View{
         VStack(alignment:.leading,spacing:14){
-            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.1 ALPHA").captionStyle()}
+            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.2 ALPHA").captionStyle()}
             Toggle("Volunteer mode",isOn:$b.volunteer).toggleStyle(.switch).disabled(working || b.importing)
             Text("Locks editing, media changes and playlist management. Live controls and Bible search stay available.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
             Divider()
             Text(b.library.name+"  •  "+String(b.library.order.count)+" items").font(.headline)
             Label(b.locked || b.saveFailed ? "Library needs attention" : "Library available • "+String(b.library.decks.count)+" presentations",systemImage:b.locked || b.saveFailed ? "exclamationmark.triangle" : "checkmark.circle")
             Label(missing.isEmpty ? "No missing files in this playlist" : "Missing media • "+missing.joined(separator:", "),systemImage:missing.isEmpty ? "checkmark.circle" : "exclamationmark.triangle").foregroundStyle(missing.isEmpty ? mint : .orange).lineLimit(3)
-            Label("\(NSScreen.screens.count) macOS display(s) • Monitor 3G: \(b.tvMessage)",systemImage:"display.2").lineLimit(2)
+            Label("\(NSScreen.screens.count) macOS display(s) • Blackmagic: \(b.tvMessage)",systemImage:"display.2").lineLimit(2)
             Text("Confirm TV picture, lower thirds and audio at the booth before service.").foregroundStyle(muted)
             Divider()
             HStack{

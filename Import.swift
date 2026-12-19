@@ -18,6 +18,7 @@ struct Design:Codable,Equatable{
     var theme=0
 }
 struct Slide: Codable, Equatable {
+    var parallelText:String?=nil
     var boxes:[CanvasBox]?=nil
     var pageFile:String?=nil
     var label:String

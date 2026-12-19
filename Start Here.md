@@ -1,14 +1,14 @@
-# Asaph 1.1.1 Alpha for Mac
+# Asaph 1.1.2 Alpha for Mac
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
 [Report a bug](https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml) · [Browse known issues](https://github.com/RadiantEternity/Asaph/issues) · [Report a security issue privately](https://github.com/RadiantEternity/Asaph/security/advisories/new)
 
-In build 113, choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
+In build 114, choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
 
 ## Getting started on macOS 14 or later
 
-Quit older builds and back up `~/Library/Application Support/Asaph Community`. [Download Asaph 1.1.1 Alpha for Mac](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.1-alpha.1/Asaph-1.1.1-Alpha-113-Mac.zip), unzip it and drag **Asaph.app** to **Applications**. Open it and confirm build 113 under **About Asaph**. Keep **Evening Tide.mp4** for the motion background exercise.
+Quit older builds and back up `~/Library/Application Support/Asaph Community`. Unzip the Mac download, drag **Asaph.app** into **Applications**, open it and verify build 114 under **About Asaph**. Keep **Evening Tide.mp4** for the motion background exercise.
 
 A new library starts with sample content. Existing Asaph Community libraries reopen automatically. All external outputs start off. Keep a backup presentation system available during rehearsal.
 
@@ -22,7 +22,7 @@ By default, clicking a slide puts it into Program. Turn on Cue first to preview 
 
 ## Before your first service
 
-1. Quit older Asaph builds. Verify version 1.1.1 in About Asaph. Keep an independent copy of ~/Library/Application Support/Asaph Community before changing versions. Older versions may discard newer settings.
+1. Quit older Asaph builds. Verify version 1.1.2 in About Asaph. Keep an independent copy of ~/Library/Application Support/Asaph Community before changing versions. Older versions may discard newer settings.
 2. Click Check → Export with media. Choose a folder outside Asaph’s data directory, ideally on another drive. This copies library.json, the media catalog, indexed media, linked assets and available posters. Unlisted files are skipped. Resolve missing media before exporting. It excludes previous snapshots, separate music tracks loaded in Service controls and Mac settings. Check for both `library.json` and the `Media` folder. On a fresh Mac, with Asaph closed, copy those two items into ~/Library/Application Support/Asaph Community. Save a separate backup of any existing destination library first.
 3. Use Check to inspect the active playlist for missing files. It checks file availability, not cable connections, codecs or sound levels. Verify each output and clip in rehearsal. Enable Volunteer mode after setup to restrict library changes. This toggle prevents accidental edits and has no password. Bible → Show passage allows temporary slides without changing the service.
 4. For a guest presentation, export PowerPoint or Keynote to PDF, then use Import. Each page becomes a still slide. Import runs in the background and targets the playlist selected at the start. Use unlocked PDFs up to 128 MB and 150 pages, with at most 256 MB of converted images. Animations and embedded sound are omitted. Use a multi-page PDF for an announcement loop.
@@ -53,6 +53,16 @@ Choose a preset for worship, prayer, lyrics or sermon, or save your own. Each la
 Open Edit → Design slide. Choose a layer and drag its outline or resize it with the corner handle. Select the font, color, alignment and size. Primary typography and position apply across the presentation. Additional captions and images apply to the current slide. Logo places one image across the presentation. The stage and lower-third layouts keep their own typography. Scripture keeps its automatic text layout.
 
 Save style stores the primary text settings, theme and logo for reuse in this library. It saves immediately. Apply to draft, then Save in the editor to commit your slides. Undo and Redo work within the design window. A photo or motion background takes precedence over a theme color.
+
+## Bring your own Bible
+
+Open **Bible → Manage Bibles → Import XML** outside Volunteer mode. Choose one or more UTF-8 XMLBIBLE files, up to 32 MB each, with numbered BIBLEBOOK, CHAPTER and plain VERS elements in standard 66-book order. The importer accepts partial books. Binary EWB files, other XML dialects, DTDs, comments, CDATA and embedded verse markup are unsupported.
+
+Review the counts and warnings. Identical files are skipped. Conflicting texts at the same reference are withheld. Blank verses and invalid chapter ranges may be missing. For single-chapter books, positive chapter numbers are treated as chapter one. Use the filename to distinguish editions. Language detection is an estimate. Check references, credits and text against your authorized source before use.
+
+Choose **Use** beside an edition. Search with English book names or words from your translation. **Compare** adds a second column on Audience and Stream. Stage follows the primary text. If one side has fewer pages, its last page stays visible. A missing comparison blocks that passage until you change your selection.
+
+Your indexes stay in `~/Library/Application Support/Asaph Community/Bibles`. Use the trash icon to remove an index. Keep the original XML for reimport on a new Mac. Library exports can include selected verse text in slides. Do not share private libraries, backups, or translations without permission.
 
 ## Scripture on Sunday
 
@@ -104,24 +114,21 @@ For OnSong, see the included OnSong to Asaph guide. The booth operator reviews i
 | --- | --- | --- |
 | Built-in HDMI | Booth operator monitor | Set as primary desktop, leave Asaph here |
 | USB-C to HDMI | Blackmagic ATEM switcher | Extend desktop, choose Stream · Lower third in Outputs |
-| Thunderbolt | UltraStudio Monitor 3G → main TVs | Use Main TVs → Start TV output |
+| Thunderbolt | UltraStudio Monitor 3G → main TVs | Choose Audience beside Monitor 3G |
 
-The Monitor 3G uses Blackmagic Desktop Video directly. Leave the regular Audience and Stage display menus closed with this wiring. No third macOS desktop is needed. The TV and Stream feeds follow the same slide. TVs show full slides with backgrounds. Stream sends white lyrics on black. Monitor 3G sends video only.
+In **Outputs**, choose the feed beside each device. Use the pencil to name it after its destination. Routes start off every launch. Labels are reminders only. Verify the actual signal after moving cables. The OS can report an adapter as DisplayPort or External even when its final plug is HDMI.
 
-Before rehearsal, check which 1080p frame rate your TV system accepts. Quit other video-output apps so they release the device. Verify one Monitor 3G appears in Blackmagic Desktop Video Setup. If needed, get Desktop Video from https://www.blackmagicdesign.com/support/family/capture-and-playback. If the device already works, keep the working driver. Asaph supports 1080p at 59.94 (initial setting), 60, 50, 29.97 or 30 Hz. Other modes are unsupported.
+Keep the switcher off air. Clear the program before assigning outputs. For Blackmagic, install Desktop Video and close other playback apps. Asaph checks playback modes on connected devices. It supports one Blackmagic playback route at a time and defaults to 1080p59.94 when supported. If the TV stays blank, set that route to Off, then choose a compatible frame rate under Advanced. The playback card can report its capabilities even if the downstream TV is disconnected. HDMI and SDI connectors on a single playback channel share a feed. Audio uses the Mac’s selected output.
 
-1. With the ATEM input off air, click Clear all screens. Open Outputs and set the TV rate. Start TV output. The TVs should be black.
-2. Select a sample slide and verify text and background on the TVs. Clear again. A successful driver call does not verify downstream TVs.
-3. In Outputs, open Stream · Lower third on the extended HDMI display. Select another slide and check both the switcher preview and main TVs. Check clear and slide changes on both. If the ATEM needs full slides instead, close the lower third and use Audience on the extended display.
-4. Switch away before closing outputs. If the TV signal fails, stop TV output, quit Asaph and switch to your backup before going live.
+Test a sample slide, clear it and verify black on both outputs. Switch away from a live input before closing it. The Mac desktop can appear when its route is turned Off.
 
 ## Screens and stream output
 
-Keep the operator window on the Mac’s main display. Use extended desktops with mirroring off. Clear the program first. Open Outputs and select a different connected screen for each feed. Audience shows full slides. Stage shows current and next text within a presentation. Stream shows white lower thirds over black. It supplies a display feed for a switcher or streaming software. Start the online broadcast separately. Each independent feed needs its own display output. Test at 1920 × 1080 with a matching switcher frame rate. Verify long lines and text size from the back of the room.
+Keep the operator window on the Mac’s main display. Use extended desktops with mirroring off. Clear the program first. Open Outputs and choose a feed for each connected screen. Multiple screens may show the same feed. Audience shows full slides. Stage shows current and next text within a presentation. Stream shows white lower thirds over black. It supplies a display feed for a switcher or streaming software. Start the online broadcast separately. Each independent feed needs its own display output. Test at 1920 × 1080 with a matching switcher frame rate. Verify long lines and text size from the back of the room.
 
 For a Blackmagic ATEM Mini Pro, connect Mac HDMI to a spare switcher input. Keep it off air during setup. Use ATEM Software Control to configure luma keying for the lower third and verify it in preview. In builds compiled with the optional ATEM SDK, the Check status button reads the model and available program and preview input IDs through the installed Blackmagic ATEM Switchers software. It does not configure keyers, change program or send video over Ethernet. The dedicated TV output above uses the DeckLink API separately from ATEM control.
 
-Clear all screens sends black. ⌘⇧K closes output windows and can expose the desktop. Switch away first. Display changes close outputs. Check screens again before going live.
+Clear all screens sends black. ⌘⇧K closes output windows and can expose the desktop. Switch away first. Mac display changes close Mac output windows. Blackmagic playback is separate. Check screens again before going live.
 
 ## Build and test
 

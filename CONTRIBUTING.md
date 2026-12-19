@@ -11,7 +11,7 @@ bash test.sh
 bash build.sh
 ```
 
-Open Release-1.1.1/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
+Open Release-1.1.2/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
 
 For a local ATEM status build, set ATEM_SDK to the directory containing BMDSwitcherAPIDispatch.cpp and BMDSwitcherAPI.h before building. Keep vendor installers outside the repository. Close outputs and move the previous build aside before switching variants.
 
@@ -29,7 +29,7 @@ For guide changes, install ReportLab, Pillow and Poppler, then run bash features
 
 Fork the project, create a branch, run the relevant tests and open a pull request. Describe old and new behavior, including what reaches each output. Use sample content for screenshots. Submit only work you have permission to contribute under GPL-3.0-only. Keep vendor notices intact. Report security issues privately.
 
-## 1.1.1 verification
+## 1.1.2 verification
 
 Use a Swift 6 toolchain. All app and test builds enforce complete strict concurrency with warnings as errors. CI builds from the checked-out source without connected hardware. Run the GUI tests locally before a release.
 

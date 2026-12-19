@@ -65,7 +65,7 @@ final class Bible{
     private var db:OpaquePointer?
     init(_ path:String)throws{
         guard sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,nil)==SQLITE_OK else{
-            sqlite3_close(db);db=nil;throw PassageError("Cannot open the bundled Bible. Reinstall the full app.")
+            sqlite3_close(db);db=nil;throw PassageError("Cannot open this translation. Check the installation.")
         }
     }
     deinit{sqlite3_close(db)}
@@ -107,19 +107,43 @@ final class Bible{
             guard let a=rows.first,let z=rows.last,rows.count<=1200,a.chapter==chapter,z.chapter==lastChapter,v==nil || (v==a.number && last==z.number) else{
                 throw PassageError("Check the chapter and verse range for "+version+".")
             }
-            let blank=rows.filter{$0.body.isEmpty}.map(\.id)
-            let warning=blank.isEmpty ? "" : "No text in "+version+" for "+blank.joined(separator:", ")+"."
+            var blank=rows.filter{$0.body.isEmpty}.map(\.id)
+            for (prev,next) in zip(rows,rows.dropFirst()) where prev.chapter==next.chapter && next.number>prev.number+1 {
+                blank.append("\(Self.names[book]) \(prev.chapter):\(prev.number+1)–\(next.number-1)")
+            }
+            let warning=blank.isEmpty ? "" : "No text in "+version+" for "+blank.prefix(3).joined(separator:", ")+(blank.count>3 ? " and more." : ".")
             let available=rows.filter{!$0.body.isEmpty}
             guard !available.isEmpty else{throw PassageError(warning)}
             return BibleResult(reference:true,verses:available,notice:warning)
         }
         if s.contains(":") || s.contains(where:{$0.isNumber}){throw PassageError("Try Psalm 23, John 3:16–18 or John 3:36–4:2.")}
-        let terms=s.split(whereSeparator:{!$0.isLetter}).map{String($0)}
+        let terms=s.split(whereSeparator:{!$0.isLetter && !$0.unicodeScalars.contains(where:{CharacterSet.nonBaseCharacters.contains($0)})}).map{String($0)}
         guard !terms.isEmpty else{throw PassageError("Enter words to search.")}
         let phrase=s.hasPrefix("\"") && s.hasSuffix("\"")
         let expr=phrase ? "\""+terms.joined(separator:" ")+"\"" : terms.map{"\""+$0+"\""}.joined(separator:" AND ")
         let rows=try query("rowid IN (SELECT rowid FROM words WHERE words MATCH ?)",[version,expr])
         guard !rows.isEmpty else{throw PassageError("No verses found. Try fewer words or another translation.")}
         return BibleResult(reference:false,verses:Array(rows.prefix(150)),notice:rows.count>150 ? "First 150 matches. Add words to narrow the search." : "")
+    }
+}
+
+extension Reading {
+    // Align by reference, never by row position. Missing text must not shift later verses.
+    func parallel(_ version: String, _ second: String, _ translation: Bible, _ theme: Int) throws -> Deck {
+        var slides = [Slide]()
+        for verse in verses {
+            guard let other = try? translation.search(verse.id, second).verses.first, other.id == verse.id else {
+                throw PassageError("No matching text for \(verse.id) in \(second). Choose another translation or turn off comparison.")
+            }
+            let left = verse.pages(version), right = other.pages(second)
+            let total = max(left.count, right.count)
+            for i in 0..<total {
+                let suffix = total > 1 ? "  •  \(i+1)/\(total)" : ""
+                var slide = Slide(verse.id+"  ·  "+version+" / "+second+suffix, left[min(i,left.count-1)].text)
+                slide.parallelText = right[min(i,right.count-1)].text
+                slides.append(slide)
+            }
+        }
+        return Deck(title:title+" · "+version+" / "+second,slides:slides,theme:theme,scripture:true)
     }
 }

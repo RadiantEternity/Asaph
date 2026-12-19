@@ -74,6 +74,15 @@ enum Feed:String,CaseIterable,Identifiable{
     }}
     let tvQueue=DispatchQueue(label:"church.asaph.video",qos:.userInitiated)
     var tvGeneration=0
+    @Published var tvFeed:Feed = .audience
+    @Published var tvDestination=""
+    var tvLabelKey=""
+    var stageRefresh:Timer?
+    @Published var scanning=false
+    @Published var devices=[VideoPort]()
+    @Published var driverReady=false
+    @Published var connections=[UInt32:String]()
+    @Published var scanGeneration=0
     @Published var tvOn=false
     @Published var tvBusy=false
     @Published var tvMessage="Off"
@@ -88,7 +97,7 @@ enum Feed:String,CaseIterable,Identifiable{
     var lastReference="John 3:16–18"
     @Published var browsing=false
     @Published var query=""
-    @Published var windows=[Feed:NSWindow]()
+    @Published var windows=[CGDirectDisplayID:(feed:Feed,window:NSWindow)]()
     @Published var result=""
     @Published var checking=false
     @Published var showCheck=false
@@ -119,8 +128,13 @@ enum Feed:String,CaseIterable,Identifiable{
         NotificationCenter.default.addObserver(forName:NSApplication.didChangeScreenParametersNotification,object:nil,queue:.main){[weak self] _ in
             // This notification is explicitly delivered by OperationQueue.main.
             MainActor.assumeIsolated {
-                guard let self,!self.windows.isEmpty else{return}
-                self.closeAll();self.error="Displays changed. Reopen outputs after checking the screen assignments."
+                guard let self else{return}
+                self.connections=[:]
+                if self.outputs { self.scanDisplays() }
+                guard !self.windows.isEmpty else{return}
+                for item in self.windows.values {item.window.close()}
+                self.windows.removeAll()
+                self.error="Displays changed. Mac display routes closed. Check assignments before reopening."
             }
         }
     }
@@ -206,19 +220,25 @@ enum Feed:String,CaseIterable,Identifiable{
         }
         if !failed.isEmpty && !saveFailed{error="Could not read \(failed.joined(separator:", ")). Check the format, file size and available disk space. PDFs must be unlocked, up to 128 MB and 150 pages."}
     }
-    func close(_ feed:Feed){windows.removeValue(forKey:feed)?.close()}
-    func closeAll(){stopTV();for f in Feed.allCases{close(f)}}
-    func open(_ feed:Feed,_ screen:NSScreen){
-        guard available.contains(screen) else{return}
-        let w=NSWindow(contentRect:screen.frame,styleMask:[.borderless],backing:.buffered,defer:false)
+    func closeAll(){
+        stopTV()
+        for item in windows.values { item.window.close() }
+        windows.removeAll()
+    }
+    func canRoute(_ screen:NSScreen)->Bool {
+        NSScreen.screens.contains(screen) && !screen.isMirrored &&
+        screen != NSApp.mainWindow?.screen && screen != NSScreen.screens.first
+    }
+    func route(_ feed:Feed?,to screen:NSScreen){
+        let id=screen.outputID
+        guard let feed else {windows.removeValue(forKey:id)?.window.close();return}
+        guard canRoute(screen) else{return}
+        let w=windows[id]?.window ?? NSWindow(contentRect:screen.frame,styleMask:[.borderless],backing:.buffered,defer:false)
         w.isReleasedWhenClosed=false;w.backgroundColor = .black
         w.ignoresMouseEvents=true;w.level = .screenSaver
         w.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
         w.contentView=NSHostingView(rootView:Output(b:self,feed:feed))
-        w.setFrame(screen.frame,display:true);windows[feed]=w;w.orderFrontRegardless()
-    }
-    var available:[NSScreen]{
-        NSScreen.screens.filter{screen in screen != NSApp.mainWindow?.screen && screen != NSScreen.screens.first && !windows.values.contains{$0.screen==screen}}
+        w.setFrame(screen.frame,display:true);windows[id]=(feed,w);w.orderFrontRegardless()
     }
     func check(_ ip:String){
         guard IPv4Address(ip) != nil else{result="Enter the switcher’s IPv4 address.";return}
@@ -448,28 +468,7 @@ struct Routing:View{
     @AppStorage("atemIP") var ip=""
     var body:some View{
         VStack(alignment:.leading,spacing:16){
-            Text("Output settings").font(.title.bold())
-            Text("Keep the console on your main display. Choose an extended display for each feed. Opening a feed sends the current program.").fixedSize(horizontal:false,vertical:true)
-            ForEach(Feed.allCases){f in
-                HStack{
-                    Text(f.rawValue).bold()
-                    Spacer()
-                    if let w=b.windows[f]{Text(w.screen?.localizedName ?? "Disconnected");Button("Close"){b.close(f)}}
-                    else{
-                        Menu("Open on display"){
-                            ForEach(b.available,id:\.self){s in
-                                Button("\(s.localizedName)  •  \((NSScreen.screens.firstIndex(of:s) ?? 0)+1)"){b.open(f,s)}
-                            }
-                        }.fixedSize().disabled(b.available.isEmpty)
-                    }
-                }
-            }
-            if b.available.isEmpty{Text("No unused external displays detected.").foregroundStyle(muted)}
-            Divider()
-            TVSettings(b:b)
-            Divider()
-            Text("Stream setup").font(.title2.bold())
-            Text("Stream sends white lower thirds on black to a display. Use a luma key on your switcher or in your streaming software to overlay the text on video.").fixedSize(horizontal:false,vertical:true)
+            RoutePicker(b:b)
             if Bundle.main.url(forAuxiliaryExecutable:"ATEM") != nil {
             Text("Blackmagic ATEM status").font(.headline)
             HStack{
@@ -479,7 +478,7 @@ struct Routing:View{
             Text(b.result.isEmpty ? "Optional one-time status check. No switching commands." : b.result).foregroundStyle(mint)
             }
             HStack{Button("Close all outputs"){b.closeAll()};Spacer();Tool("Done","checkmark",true){b.outputs=false}.keyboardShortcut(.cancelAction)}
-        }.padding(25).frame(width:585)
+        }.padding(22).frame(width:586)
     }
 }
 #if !ASAPH_TESTS

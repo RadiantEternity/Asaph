@@ -28,3 +28,8 @@ Media/
 /Asaph-*-Release-SHA256.txt
 *.certSigningRequest
 *.pfx
+
+# Personal translations and local indexes
+*.xml
+*.ewb
+Bibles/

@@ -222,7 +222,7 @@ struct Catalog:Codable{
             let frame=input.transformed(by:CGAffineTransform(scaleX:scale,y:scale))
             if let img=self.ci.createCGImage(frame,from:frame.extent){
                 self.image=img
-                if booth.tvOn && booth.layers.background && !booth.videoPending{booth.sendMovie(img)}
+                if booth.tvOn && booth.tvFeed == .audience && booth.layers.background && !booth.videoPending{booth.sendMovie(img)}
             }
             return true
         }

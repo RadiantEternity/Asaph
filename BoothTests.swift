@@ -123,6 +123,13 @@ import SwiftUI
         }
         precondition(projectedPixels(.light)==projectedPixels(.dark))
         print("Identical audience pixels in light and dark mode passed")
+        let profiler = #"{"SPDisplaysDataType":[{"spdisplays_ndrvs":[{"_spdisplays_displayID":"2","spdisplays_connection_type":"spdisplays_hdmi"},{"_spdisplays_displayID":"3","spdisplays_connection_type":"spdisplays_thunderbolt"}]}]}"#
+        precondition(MonitorLinks.parse(Data(profiler.utf8)) == [2:"HDMI",3:"Thunderbolt"])
+        precondition(MonitorLinks.parse(Data()).isEmpty)
+        if let primary=NSScreen.screens.first {precondition(!damaged.canRoute(primary))}
+        let missing=VideoPort(index:0,generation:-1,name:"Demo",detail:"HDMI",rates:[5994],busy:false)
+        damaged.startTV(missing,.stage,5994)
+        precondition(!damaged.tvOn && !damaged.tvBusy && damaged.windows.isEmpty)
         try snap(Routing(b:damaged),590,655,"StreamSetup")
         try snap(Console(b:damaged),1430,890,"Cued")
         try snap(Console(b:damaged),1430,890,"Daylight",.light)

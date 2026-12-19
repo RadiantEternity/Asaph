@@ -2,7 +2,12 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-int tvStart(int rate);
+// All discovery and playback calls must be serialized on the video queue.
+int tvScan(void);
+void tvForget(void);
+int tvDescribe(int index, char *name, int capacity, int *connections, int *bus, int *busy);
+int tvSupports(int index, int rate);
+int tvStart(int index, int rate);
 int tvSend(const unsigned char *bgra);
 void tvStop(void);
 void tvConvert(const unsigned char *src, unsigned char *out, int pixels);

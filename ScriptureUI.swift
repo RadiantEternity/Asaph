@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension Booth{
     func insertReading(_ deck:Deck,show:Bool){
@@ -13,7 +14,33 @@ extension Booth{
 }
 struct ScripturePanel:View{
     @ObservedObject var b:Booth
-    let version="WEB"
+    @AppStorage("bibleEdition") var version="WEB"
+    @State var second=""
+    @State var editions=[LocalEdition]()
+    @State var managing=false
+    @State var prepared:Deck?
+    @State var comparisonError=""
+    var root:URL { Booth.file.deletingLastPathComponent().appendingPathComponent("Bibles") }
+    func translation(_ code:String)throws -> Bible {
+        if code == "WEB" {
+            if let db=b.bible{return db}
+            guard let path=Bundle.main.path(forResource:"Bible",ofType:"sqlite") else{throw PassageError("Bible resource missing. Open the complete Asaph app.")}
+            let bible=try Bible(path)
+            b.bible=bible
+            return bible
+        }
+        guard let item=editions.first(where:{$0.code==code}) else {throw PassageError("Select an installed Bible.")}
+        return try item.open(root)
+    }
+    func prepare(){
+        prepared=nil; comparisonError=""; page=0
+        guard !matches.isEmpty else{return}
+        do {
+            if second.isEmpty { prepared=reading.deck(version,theme) }
+            else { prepared=try reading.parallel(version,second,translation(second),theme) }
+            if reference,let first=prepared?.slides.firstIndex(where:{$0.label.hasPrefix(matches[selected].id+"  · ")}) {page=first}
+        }catch{comparisonError=error.localizedDescription}
+    }
     @AppStorage("verseTheme") var theme=3
     @State var input="John 3:16–18"
     @State var matches=[Verse]()
@@ -27,20 +54,16 @@ struct ScripturePanel:View{
         Reading(verses:reference ? matches : Array(matches.dropFirst(selected).prefix(1)))
     }
     func lookup(){
-        matches=[];notice="";selected=0;page=0
+        matches=[];notice="";selected=0;page=0;prepared=nil;comparisonError=""
         do{
-            if b.bible==nil{
-                guard let path=Bundle.main.path(forResource:"Bible",ofType:"sqlite") else{throw PassageError("Bible resource missing. Open the complete Asaph app.")}
-                b.bible=try Bible(path)
-            }
-            guard let result=try b.bible?.search(input,version) else{return}
+            let result=try translation(version).search(input,version)
             reference=result.reference;matches=result.verses;notice=result.notice
-            b.lastReference=input
+            b.lastReference=input;prepare()
         }catch{notice=error.localizedDescription}
     }
     func select(_ index:Int){
         selected=index
-        page=reference ? matches.prefix(index).reduce(0){$0+$1.pages(version).count} : 0
+        prepare()
     }
     var body:some View{
         VStack(alignment:.leading,spacing:15){
@@ -48,13 +71,24 @@ struct ScripturePanel:View{
                 Label("Bible",systemImage:"book.closed.fill").font(.title2.bold())
                 Spacer()
                 Text("OFFLINE").captionStyle()
-                Text("World English Bible")
+                Picker("Translation",selection:$version){
+                    Text("World English Bible · WEB").tag("WEB")
+                    ForEach(editions){item in Text(item.title+" · "+item.code).tag(item.code)}
+                }.labelsHidden().frame(width:250)
+                if !editions.isEmpty {
+                    Picker("Compare",selection:$second){
+                        Text("Off").tag("")
+                        if version != "WEB" {Text("WEB").tag("WEB")}
+                        ForEach(editions.filter{$0.code != version}){item in Text(item.code).tag(item.code)}
+                    }.frame(width:184)
+                }
+                if !b.volunteer {Button("Manage Bibles…"){managing=true}}
             }
             HStack{
                 HStack{
                     Image(systemName:"magnifyingglass").foregroundStyle(muted)
                     TextField("John 3:16–18, Psalm 23 or keywords",text:$input).focused($typing).textFieldStyle(.plain).onSubmit{lookup()}
-                        .onChange(of:input){_,value in if value != b.lastReference{matches=[];notice=""}}
+                        .onChange(of:input){_,value in if value != b.lastReference{matches=[];notice="";prepared=nil;comparisonError=""}}
                     Button{input="";typing=true}label:{Image(systemName:"xmark.circle.fill")}.buttonStyle(.plain)
                 }.padding(10).background(base,in:RoundedRectangle(cornerRadius:8))
                 Tool("Search","arrow.right",true){lookup()}
@@ -85,15 +119,15 @@ struct ScripturePanel:View{
                     }
                 }.frame(width:329)
                 Divider()
-                if !matches.isEmpty{preview(reading.deck(version,theme))}
+                if let prepared {preview(prepared)}
+                else if !comparisonError.isEmpty {Text(comparisonError).foregroundStyle(.orange).frame(maxWidth:.infinity)}
                 else{Text("Preview a passage before adding it to your service.").foregroundStyle(muted).frame(maxWidth:.infinity)}
             }.frame(height:390)
             Divider()
             HStack{
                 Button("Close"){b.bibleOpen=false}.keyboardShortcut(.cancelAction)
                 Spacer()
-                if !matches.isEmpty{
-                    let d=reading.deck(version,theme)
+                if let d=prepared {
                     if b.volunteer{
                         Tool("Show passage","play.fill"){b.temporary=d;b.selected=d.id;b.take(0);b.bibleOpen=false}
                     }else{
@@ -103,7 +137,21 @@ struct ScripturePanel:View{
                 }
             }
         }.padding(22).frame(width:890)
-        .onAppear{input=b.lastReference;lookup();typing=true}
+        .onAppear{
+            input=b.lastReference
+            do {
+                editions=try LocalEdition.list(root)
+                if !editions.contains(where:{$0.code==version}){version="WEB"}
+                lookup();typing=true
+            } catch {notice=error.localizedDescription}
+        }
+        .onChange(of:version){_,value in
+            if second==value {second=""}
+            lookup()
+        }
+        .onChange(of:second){_,_ in prepare()}
+        .onChange(of:theme){_,_ in prepared?.theme=theme}
+        .sheet(isPresented:$managing){BibleManager(root:root,editions:$editions,version:$version,second:$second)}
     }
     func preview(_ d:Deck)->some View{
         VStack(alignment:.leading,spacing:12){
@@ -130,14 +178,119 @@ struct ScripturePanel:View{
 struct ScriptureText:View{
     let cue:Cue
     let lower:Bool
+    func column(_ text:String,_ width:CGFloat)->some View{
+        Text(text).font(.system(size:width*(lower ? 0.022 : 0.032),weight:.semibold))
+            .multilineTextAlignment(.center).lineLimit(lower ? 7 : 12).minimumScaleFactor(0.4)
+            .frame(maxWidth:.infinity)
+    }
     var body:some View{
         GeometryReader{g in
             let w=g.size.width,h=g.size.height
             VStack(spacing:h*0.028){
                 if lower{Spacer(minLength:0)}
+                if let other=cue.slide.parallelText {
+                    HStack(spacing:w*0.04){
+                        column(cue.slide.text,w)
+                        column(other,w)
+                    }.frame(maxHeight:h*(lower ? 0.33 : 0.68))
+                }else{
                 Text(cue.slide.text).font(.system(size:w*(lower ? 0.027 : 0.042),weight:.semibold)).lineLimit(lower ? 4 : 8).minimumScaleFactor(0.45).multilineTextAlignment(.center).frame(maxHeight:h*(lower ? 0.235 : 0.62),alignment:lower ? .bottom : .center)
+                }
                 Text(cue.slide.label).font(.system(size:w*(lower ? 0.019 : 0.023),weight:.bold)).lineLimit(1).minimumScaleFactor(0.6)
             }.padding(.horizontal,w*0.07).padding(.bottom,lower ? h*0.075 : 0).frame(width:w,height:h).shadow(color:lower ? .clear : .black.opacity(0.9),radius:w*0.004)
         }
+    }
+}
+
+private struct BibleManager: View {
+    let root: URL
+    @Binding var editions: [LocalEdition]
+    @Binding var version: String
+    @Binding var second: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var removing: LocalEdition?
+    @State private var progress = ""
+    @State private var reports = [String]()
+    @State private var stop = false
+
+    private func pick() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.xml]
+        panel.allowsMultipleSelection = true
+        panel.message = "Choose XMLBIBLE files you have permission to use."
+        guard panel.runModal() == .OK else { return }
+        let files = panel.urls
+        progress = "Preparing…"; reports = []; stop = false
+        Task {
+            for (i,url) in files.enumerated() {
+                if stop { break }
+                progress = "\(i+1) of \(files.count) · \(url.lastPathComponent)"
+                do {
+                    let edition = try await Task.detached(priority:.utility) { [root] in
+                        try BibleXML.install(url,in:root)
+                    }.value
+                    editions.append(edition)
+                    reports.append("\(edition.title) · \(edition.code) · \(edition.summary)")
+                } catch {
+                    reports.append("\(url.lastPathComponent) — \(error.localizedDescription)")
+                }
+            }
+            editions.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            progress = ""
+        }
+    }
+    var body: some View {
+        VStack(alignment:.leading,spacing:14) {
+            HStack {
+                Text("Bible translations").font(.title2.bold())
+                Spacer()
+                Button("Import XML…"){ pick() }.disabled(!progress.isEmpty)
+            }
+            Text("Choose one or more plain XMLBIBLE files up to 32 MB each. Use only translations you have permission to present. Imported Bibles stay on this Mac.").foregroundStyle(muted)
+            List {
+                Text("World English Bible · WEB     Built in").foregroundStyle(muted)
+                ForEach(editions) { edition in
+                    HStack {
+                        VStack(alignment:.leading,spacing:4) {
+                            Text(edition.title+" · "+edition.code).fontWeight(.semibold)
+                            Text(edition.language+" · "+edition.summary).font(.caption).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                        }
+                        Spacer()
+                        Button(version == edition.code ? "Selected" : "Use") {
+                            if second == edition.code { second = "" }
+                            version = edition.code
+                            dismiss()
+                        }.disabled(version == edition.code)
+                        Button { removing = edition } label: {Image(systemName:"trash")}.help("Remove local translation")
+                    }.padding(.vertical,4)
+                }
+            }.buttonStyle(.borderless).disabled(!progress.isEmpty)
+            if !reports.isEmpty {
+                ScrollView {
+                    Text(reports.joined(separator:"\n")).font(.callout).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading)
+                }.frame(maxHeight:96)
+            }
+            HStack {
+                if !progress.isEmpty {
+                    ProgressView().controlSize(.small)
+                    Text(progress).lineLimit(1)
+                    Button("Stop after file"){stop = true}.disabled(stop)
+                }
+                Spacer()
+                Button("Done"){dismiss()}.keyboardShortcut(.defaultAction).disabled(!progress.isEmpty)
+            }
+        }.padding(22).frame(width:660,height:500)
+        .interactiveDismissDisabled(!progress.isEmpty)
+        .alert("Remove \(removing?.title ?? "")?",isPresented:Binding(get:{removing != nil},set:{if !$0 {removing=nil}}),presenting:removing) { item in
+            Button("Cancel",role:.cancel){}
+            Button("Remove",role:.destructive) {
+                do {
+                    try FileManager.default.removeItem(at:item.folder(root))
+                    editions.removeAll{$0.id == item.id}
+                    if version == item.code {version = "WEB"; second = ""}
+                    if second == item.code {second = ""}
+                } catch {reports = [error.localizedDescription]}
+            }
+        } message: { _ in Text("Only the local search index is removed. Your original XML and saved slides will stay intact.") }
     }
 }
