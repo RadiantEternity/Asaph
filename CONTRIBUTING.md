@@ -13,6 +13,8 @@ bash build.sh
 
 Open Release-1.1.2/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
 
+By default, each operator chooses their own routes. The optional `ASAPH_BOOTH_LOCAL=1 bash build.sh` preset targets the [example booth](Booth%20setup.md). Use a standard build for packaging. After a standard build on Apple silicon, `bash routing-test.sh` lists compatible devices without opening a feed. Use `ASAPH_TEST_CLIP="Evening Tide.mp4" bash media-test.sh` to include the sample clip.
+
 For a local ATEM status build, set ATEM_SDK to the directory containing BMDSwitcherAPIDispatch.cpp and BMDSwitcherAPI.h before building. Keep vendor installers outside the repository. Close outputs and move the previous build aside before switching variants.
 
 On Apple silicon, after building, run these sequentially in a logged-in graphical session. They use temporary libraries and offscreen windows.

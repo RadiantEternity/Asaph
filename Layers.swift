@@ -8,7 +8,13 @@ extension Booth{
             return Cue(deck:Deck(title:"Timer",slides:[Slide("Timer","")],theme:3),index:0)
         }
         guard var c=program else{return nil}
-        if (feed == .stream && (!layers.atem || !layers.text)) || (feed == .stage && !layers.stage){return nil}
+        if feed == .stream {
+            guard layers.atem else{return nil}
+            if c.deck.standaloneMovie {
+                guard layers.background else{return nil}
+            }else if !layers.text{return nil}
+        }
+        if feed == .stage && !layers.stage{return nil}
         if feed == .audience{c.layers=layers}
         return c
     }
@@ -36,9 +42,9 @@ struct LayerPanel:View{
             Text("Changes take effect immediately and stay active across slides.").fixedSize(horizontal:false,vertical:true).foregroundStyle(muted)
             Divider()
             Toggle("Audience and stream text",isOn:$b.layers.text)
-            Toggle("Audience background and media",isOn:$b.layers.background)
+            Toggle("Audience background and standalone video",isOn:$b.layers.background)
             Toggle("Audience logo, images and captions",isOn:$b.layers.branding)
-            Toggle("Stream lower thirds",isOn:$b.layers.atem)
+            Toggle("Stream text and video",isOn:$b.layers.atem)
             Toggle("Stage display",isOn:$b.layers.stage)
             Picker("Slide transition",selection:$b.layers.fade){
                 Text("Cut").tag(0.0);Text("0.3 s").tag(0.3);Text("0.5 s").tag(0.5);Text("1 s").tag(1.0)

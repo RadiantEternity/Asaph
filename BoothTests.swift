@@ -13,10 +13,92 @@ import SwiftUI
         try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:".build/"+name+".png"))
         w.orderOut(nil)
     }
+    @MainActor static func checkOutputs(_ b:Booth){
+        b.selected=samples[0].id
+        for feed in Feed.allCases {
+            let w=NSWindow(contentRect:NSRect(x:0,y:0,width:1280,height:720),styleMask:[.borderless],backing:.buffered,defer:false)
+            w.isReleasedWhenClosed=false
+            w.alphaValue=0
+            b.installFeed(feed,in:w)
+            b.windows[0]=(feed,w)
+            w.orderFront(nil)
+            func hasLight()->Bool {
+                RunLoop.main.run(until:Date().addingTimeInterval(0.25))
+                let view=w.contentView!
+                view.layoutSubtreeIfNeeded()
+                let bitmap=view.bitmapImageRepForCachingDisplay(in:view.bounds)!
+                view.cacheDisplay(in:view.bounds,to:bitmap)
+                for y in stride(from:0,to:bitmap.pixelsHigh,by:12){
+                    for x in stride(from:0,to:bitmap.pixelsWide,by:12){
+                        if (bitmap.colorAt(x:x,y:y)?.usingColorSpace(.deviceRGB)?.redComponent ?? 0)>0.6{return true}
+                    }
+                }
+                return false
+            }
+            precondition(!hasLight())
+            b.beginOutputTest()
+            precondition(w.contentView is NSImageView && hasLight())
+            b.testTimer?.fire()
+            precondition(b.outputTest==nil && !hasLight())
+            b.beginOutputTest()
+            b.clickSlide(0)
+            precondition(!b.canTestOutputs && b.testTimer==nil && w.contentView is NSHostingView<Output> && hasLight())
+            b.clear()
+            precondition(!hasLight())
+            b.windows.removeAll()
+            w.close()
+        }
+        b.selected=samples[1].id
+        print("Audience, Stage and Stream windows passed slide, color bars, timeout and clear checks")
+    }
     @MainActor static func main()throws{
         _=NSApplication.shared
         let b=Booth()
         precondition(Booth.file.path.contains("AsaphTests"))
+        let suite="AsaphTests."+UUID().uuidString
+        let prefs=UserDefaults(suiteName:suite)!
+        defer{prefs.removePersistentDomain(forName:suite)}
+        let preset=LaunchOutputs.booth
+        #if !BOOTH_LOCAL
+        precondition(LaunchOutputs.load(defaults:prefs)==nil)
+        #endif
+        preset.store(prefs)
+        precondition(LaunchOutputs.load(defaults:prefs)==preset)
+        LaunchOutputs(screens:[],video:nil).store(prefs)
+        precondition(LaunchOutputs.load(defaults:prefs)==nil)
+        let port=VideoPort(index:1,generation:1,name:"UltraStudio Monitor 3G #2",detail:"HDMI",rates:[5994,3000],busy:false,hardwareID:19)
+        let busy=VideoPort(index:2,generation:1,name:"UltraStudio Monitor 3G #3",detail:"HDMI",rates:[3000],busy:true)
+        let wrong=VideoPort(index:0,generation:1,name:"UltraStudio Monitor 3G #1",detail:"HDMI",rates:[5994],busy:false)
+        let video=preset.video!
+        precondition(video.match([port])==port && video.match([busy])==nil && video.match([wrong])==nil)
+        precondition(video.match([])==nil && video.match([port,wrong])==nil)
+        let pinned=LaunchOutputs.Video(model:port.model,id:19,feed:.audience,rate:3000)
+        precondition(pinned.match([port,wrong])==port && pinned.match([wrong])==nil)
+        precondition(preset.screens.first?.feed == .stream && preset.screens.first?.rate==3000)
+        let desk=Booth()
+        desk.pendingVideo=video
+        desk.take(0)
+        precondition(desk.pendingVideo==nil)
+        desk.clear()
+        desk.selected=samples[1].id;desk.take(2);desk.previewFeed = .stage;desk.binOpen=true;desk.bin.filter="Videos"
+        desk.rememberDesk(manual:true)
+        desk.take(3);desk.rememberDesk()
+        let reopened=Booth()
+        reopened.recallDesk()
+        precondition(reopened.queued==3 && reopened.program==nil && reopened.mode==nil && reopened.selected==desk.selected)
+        precondition(reopened.binOpen && reopened.bin.filter=="Videos" && reopened.previewFeed == .stage)
+        reopened.recallDesk(manual:true)
+        precondition(reopened.queued==2 && reopened.program==nil)
+        reopened.forward()
+        precondition(reopened.program?.index==2)
+        reopened.recallDesk()
+        precondition(reopened.program?.index==2)
+        try Data("broken".utf8).write(to:Booth.stateURL(false))
+        let clean=Booth();clean.recallDesk()
+        precondition(clean.program==nil && clean.queued==nil && !clean.locked)
+        print("Launch matching, off-air state recovery and manual checkpoint passed")
+        checkOutputs(b)
+
         var box=CanvasBox(x:1,y:0,width:0.8,height:0.3)
         box.fit();precondition(box.x==0.6 && box.y==0.15)
         var d=samples[0]
@@ -44,7 +126,10 @@ import SwiftUI
         print("Output isolation, preset persistence, fade and cancellation passed")
         b.selected=samples[1].id
         b.run(.announcements,1)
-        RunLoop.main.run(until:Date().addingTimeInterval(1.2))
+        let loopDeadline=Date().addingTimeInterval(4)
+        while b.program?.index==0 && Date()<loopDeadline {
+            RunLoop.main.run(until:Date().addingTimeInterval(0.025))
+        }
         precondition(b.program?.index==1)
         b.take(3);precondition(b.mode==nil && b.program?.index==3)
         b.run(.speaker,60);b.take(2)
@@ -119,10 +204,23 @@ import SwiftUI
         damaged.clickSlide(5)
         func projectedPixels(_ scheme:ColorScheme)->Data {
             let frame=Frame(cue:damaged.program).environment(\.colorScheme,scheme).frame(width:640,height:360)
-            return ImageRenderer(content:frame).cgImage!.dataProvider!.data! as Data
+            let image=ImageRenderer(content:frame).cgImage!
+            // Compare only the pixels in a fixed format, excluding provider padding.
+            let ctx=CGContext(data:nil,width:640,height:360,bitsPerComponent:8,bytesPerRow:640*4,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.draw(image,in:CGRect(x:0,y:0,width:640,height:360))
+            return Data(bytes:ctx.data!,count:640*360*4)
         }
-        precondition(projectedPixels(.light)==projectedPixels(.dark))
-        print("Identical audience pixels in light and dark mode passed")
+        let initialFrame=projectedPixels(.light),light=projectedPixels(.light),dark=projectedPixels(.dark),control=projectedPixels(.dark),again=projectedPixels(.light)
+        func delta(_ a:Data,_ b:Data)->Int{
+            zip(a,b).reduce(0){max($0,abs(Int($1.0)-Int($1.1)))}
+        }
+        // Compare initial and warmed-up gradients separately from a scheme switch.
+        let differences=[delta(initialFrame,light),delta(light,dark),delta(dark,control),delta(control,again)]
+        print("Repeat light, switch, repeat dark, switch back:",differences)
+        try String(describing:differences).write(toFile:".build/render-deltas.txt",atomically:true,encoding:.utf8)
+        precondition(differences.allSatisfy{$0<=2})
+        precondition(light==dark && dark==control && control==again)
+        print("Console appearance isolation passed")
         let profiler = #"{"SPDisplaysDataType":[{"spdisplays_ndrvs":[{"_spdisplays_displayID":"2","spdisplays_connection_type":"spdisplays_hdmi"},{"_spdisplays_displayID":"3","spdisplays_connection_type":"spdisplays_thunderbolt"}]}]}"#
         precondition(MonitorLinks.parse(Data(profiler.utf8)) == [2:"HDMI",3:"Thunderbolt"])
         precondition(MonitorLinks.parse(Data()).isEmpty)

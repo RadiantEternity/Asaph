@@ -222,19 +222,35 @@ struct Catalog:Codable{
             let frame=input.transformed(by:CGAffineTransform(scaleX:scale,y:scale))
             if let img=self.ci.createCGImage(frame,from:frame.extent){
                 self.image=img
-                if booth.tvOn && booth.tvFeed == .audience && booth.layers.background && !booth.videoPending{booth.sendMovie(img)}
+                if booth.tvOn && booth.sendsMovieToTV && !booth.videoPending{booth.sendMovie(img)}
             }
             return true
         }
     }
 }
 extension Deck{
+    var standaloneMovie:Bool{asset.map(MediaItem.isMovie) ?? false}
+    var canStyle:Bool{asset==nil && !slides.contains(where:{$0.pageFile != nil})}
+    mutating func chooseTheme(_ index:Int){
+        guard canStyle,themes.indices.contains(index) else{return}
+        theme=index;design?.theme=index;motion=nil;photo=nil;dim=nil
+    }
+    mutating func chooseBackground(_ item:MediaItem)throws{
+        guard canStyle,LocalStore.media(item.file),FileManager.default.isReadableFile(atPath:item.url.path) else{throw ImportError.unreadable}
+        if item.movie{motion=item.file;return}
+        guard let image=MediaBin.still(item.url),let bytes=NSBitmapImageRep(cgImage:image).representation(using:.jpeg,properties:[.compressionFactor:0.9]) else{throw ImportError.unreadable}
+        motion=nil;dim=nil;photo=bytes
+    }
     var videoFile:String?{
         if let asset{return MediaItem.isMovie(asset) ? asset : nil}
         return motion
     }
 }
 extension Booth{
+    var sendsMovieToTV:Bool{
+        guard let cue=routed(tvFeed),cue.layers.background else{return false}
+        return tvFeed == .audience ? cue.deck.videoFile != nil : tvFeed == .stream && cue.deck.standaloneMovie
+    }
     func refreshMedia(){
         lyricOverlay=nil
         if let file=program?.deck.videoFile{
@@ -258,11 +274,11 @@ extension Booth{
         if let overlay{ctx.draw(overlay,in:bounds)}
     }
     func sendMovie(_ image:CGImage){
-        if let cue=routed(.audience),cue.deck.motion != nil,lyricOverlay==nil{
+        if tvFeed == .audience,let cue=routed(.audience),cue.deck.motion != nil,lyricOverlay==nil{
             lyricOverlay=Self.renderOverlay(cue)
             guard lyricOverlay != nil else{tvFailure(5);return}
         }
-        let token=tvGeneration,overlay=lyricOverlay,revision=mixer.invalidate()
+        let token=tvGeneration,overlay=tvFeed == .audience ? lyricOverlay : nil,revision=mixer.invalidate()
         videoPending=true
         tvQueue.async{
             guard self.mixer.current(revision) else{DispatchQueue.main.async{self.videoPending=false};return}
@@ -276,7 +292,10 @@ extension Booth{
             let success=ok
             DispatchQueue.main.async{
                 self.videoPending=false
-                if !success && self.tvGeneration==token{self.tvFailure(5)}
+                if self.tvGeneration==token {
+                    if !success {self.tvFailure(5)}
+                    else if self.mixer.current(revision),self.videoReceipt != "Video accepted by driver"{self.videoReceipt="Video accepted by driver"}
+                }
             }
         }
     }
@@ -293,7 +312,7 @@ struct ProgramView:View{
                     Frame(cue:cue,lyricsOnly:true)
                 }
             }
-        }else if feed == .audience,cue?.layers.background==true,let file=cue?.deck.asset,MediaItem.isMovie(file){
+        }else if feed != .stage,cue?.layers.background==true,cue?.deck.standaloneMovie==true{
             ZStack{
                 Color.black
                 if let image=movies.image{Image(decorative:image,scale:1).resizable().scaledToFit()}
@@ -307,7 +326,25 @@ struct ClipControls:View{
         HStack{Button(movies.paused ? "Resume" : "Pause"){movies.toggle()};Text((movies.repeating ? "Loop" : "Once")+(movies.audible ? " • Sound" : " • Muted")).foregroundStyle(muted)}
     }
 }
+// Keep the local preview independent of Program. Avoid the SwiftUI VideoPlayer
+// metadata crash in _AVKit_SwiftUI on the booth Mac.
+struct BoothPreviewPlayer:NSViewRepresentable {
+    let player:AVPlayer
+    func makeNSView(context:Context)->AVPlayerView {
+        let view=AVPlayerView()
+        view.controlsStyle = .inline
+        view.player=player
+        return view
+    }
+    func updateNSView(_ view:AVPlayerView,context:Context) {
+        if view.player !== player {view.player=player}
+    }
+    static func dismantleNSView(_ view:AVPlayerView,coordinator:()) {
+        view.player=nil
+    }
+}
 struct LocalPreview:View{
+
     let item:MediaItem
     @Environment(\.dismiss) var dismiss
     @State private var player=AVPlayer()
@@ -316,7 +353,7 @@ struct LocalPreview:View{
             HStack{Text(item.name).font(.title3.bold());Spacer();Text("Preview only").foregroundStyle(mint);Button("Done"){dismiss()}.keyboardShortcut(.cancelAction)}
             ZStack{
                 Color.black
-                if item.movie{VideoPlayer(player:player)}
+                if item.movie{BoothPreviewPlayer(player:player)}
                 else if let img=MediaBin.image(item.file){Image(nsImage:img).resizable().scaledToFit()}
             }.frame(width:640,height:360)
         }.padding().onAppear{
@@ -441,12 +478,10 @@ struct BinView:View{
         b.browsing=false;b.query=""
     }
     func background(_ item:MediaItem){
-        guard b.deck.asset==nil else{return}
-        if item.movie{
-            var deck=b.deck;deck.motion=item.file;b.add(deck);return
-        }
-        guard let image=MediaBin.still(item.url),let photo=NSBitmapImageRep(cgImage:image).representation(using:.jpeg,properties:[.compressionFactor:0.9]) else{bin.message="Image unavailable.";return}
-        var deck=b.deck;deck.motion=nil;deck.dim=nil;deck.photo=photo;b.add(deck)
+        guard !b.volunteer,!b.locked,b.deck.canStyle else{return}
+        var deck=b.deck
+        do{try deck.chooseBackground(item);b.add(deck)}
+        catch{bin.message="Background unavailable. Check the media file."}
     }
     @ViewBuilder func actions(_ item:MediaItem)->some View{
         Button("Preview"){preview=item}

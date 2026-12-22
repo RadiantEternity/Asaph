@@ -3,6 +3,8 @@
 set -eu
 cd "$(dirname "$0")"
 sdk="${ATEM_SDK:-}"
+flags=()
+if [[ "${ASAPH_BOOTH_LOCAL:-0}" == 1 ]]; then flags+=(-D BOOTH_LOCAL); fi
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
 release="Release-$version"
@@ -18,6 +20,9 @@ for asset in THIRD_PARTY.md "Blackmagic SDK Notice.txt" AsaphMark.png Asaph.icns
   cp "$asset" "$app/Contents/Resources/"
 done
 cp Info.plist "$app/Contents/"
+if [[ "${ASAPH_BOOTH_LOCAL:-0}" == 1 ]]; then
+  plutil -replace CFBundleDisplayName -string "Asaph Booth" "$app/Contents/Info.plist"
+fi
 for arch in arm64 x86_64; do
   target="$arch-apple-macos14.0"
   if [[ -n "$sdk" ]]; then
@@ -25,7 +30,7 @@ for arch in arm64 x86_64; do
   fi
   clang++ -O2 -std=c++17 -target "$target" -ISDK -c Monitor.cpp -o ".build/tv-$arch.o"
   clang++ -O2 -std=c++17 -target "$target" -ISDK -c SDK/DeckLinkAPIDispatch.cpp -o ".build/dispatch-$arch.o"
-  swiftc -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -import-objc-header Monitor.h -lc++ ".build/tv-$arch.o" ".build/dispatch-$arch.o" TV.swift -sdk "$(bash mac-sdk.sh)" -target "$target" -module-cache-path .build/cache Import.swift Bible.swift BibleXML.swift ScriptureUI.swift Playlists.swift SetUI.swift Studio.swift Desk.swift Layers.swift Service.swift Recovery.swift Media.swift Asaph.swift -o "$stage/$arch"
+  swiftc ${flags[@]+"${flags[@]}"} -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -import-objc-header Monitor.h -lc++ ".build/tv-$arch.o" ".build/dispatch-$arch.o" TV.swift -sdk "$(bash mac-sdk.sh)" -target "$target" -module-cache-path .build/cache Import.swift Bible.swift BibleXML.swift ScriptureUI.swift Playlists.swift SetUI.swift Studio.swift Desk.swift Layers.swift Service.swift Recovery.swift Media.swift Asaph.swift -o "$stage/$arch"
 done
 if [[ -n "$sdk" ]]; then
   lipo -create "$stage/atem-arm64" "$stage/atem-x86_64" -output "$bin/ATEM"
@@ -36,7 +41,7 @@ identity="${ASAPH_SIGN_IDENTITY:--}"
 sign=(--force --options runtime --sign "$identity")
 if [[ "$identity" != - ]]; then sign+=(--timestamp); fi
 if [[ -f "$bin/ATEM" ]]; then codesign "${sign[@]}" "$bin/ATEM"; fi
-codesign "${sign[@]}" "$app"
+codesign "${sign[@]}" --entitlements DeckLink.entitlements "$app"
 codesign --verify --deep --strict "$app"
 # Preserve the previous build and never sign a directory of stale resources.
 if [[ -e "$release/Asaph.app" ]]; then mv "$release/Asaph.app" "$stage/previous.app"; fi

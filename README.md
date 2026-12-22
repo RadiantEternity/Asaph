@@ -1,15 +1,15 @@
 <p align="center"><img src="AsaphMark.png" width="96" alt="Asaph"></p>
 <h1 align="center">Asaph Alpha</h1>
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
-macOS 14+ · Apple silicon and Intel · 1.1.2 Alpha · Build 114</p>
+macOS 14+ · Apple silicon and Intel · 1.1.2 Alpha · Source build 116</p>
 
-**[Download Asaph 1.1.2 Alpha for Mac](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.2-alpha.1/Asaph-1.1.2-Alpha-114-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1)
+**[Download Asaph 1.1.2 Alpha for Mac · Build 114](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.2-alpha.1/Asaph-1.1.2-Alpha-114-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1)
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
 [Report a bug](https://github.com/RadiantEternity/Asaph/issues/new?template=bug.yml) · [Browse known issues](https://github.com/RadiantEternity/Asaph/issues) · [Report a security issue privately](https://github.com/RadiantEternity/Asaph/security/advisories/new)
 
-In build 114, choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
+Choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to GitHub, describe what happened and submit the form. Reports are public. Use sample slides and omit personal details, licensed lyrics and private files. Asaph sends no logs automatically.
 
 <p align="center"><a href="Start%20Here.md">Get started</a> · <a href="Asaph%20Features.pdf">Feature guide</a> · <a href="CONTRIBUTING.md">Build and contribute</a> · <a href="RELEASE.md">Release notes</a></p>
 
@@ -19,6 +19,17 @@ In build 114, choose **Help → Report a Bug on GitHub…** or use **About Asaph
 </picture>
 
 Build a Sunday playlist, cue the next lyric and keep a motion background running across verses. Send full slides to the room, current and next lines to the stage, and lower thirds to your stream. One Mac can run the console without any external displays connected.
+
+## New in the source · Build 116
+
+The [Mac download](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1) is still Build 114. To try these changes, [build from source](CONTRIBUTING.md).
+
+- **Save your setup.** Assign displays once and choose **Save for launch**. Check each feed with a 10-second color-bar test before service.
+- **Pick up where you left off.** Asaph reopens with the last slide cued for review and Program clear. Press ⌘S to save a separate checkpoint.
+- **Show a video on both feeds.** Preview privately, then send a standalone clip to Audience and Stream. Motion behind lyrics stays on Audience.
+- **Change a background.** Open **Theme**, choose a color, photo or motion clip and adjust dimming. The current slide stays live until the next take.
+
+Read the [booth guide](Booth%20setup.md) for the 1080p30 example, Blackmagic driver requirements and manual fallback if startup times out.
 
 ## Try the alpha
 
@@ -46,7 +57,7 @@ Choose **View → Appearance** to use Dark, Light or System. Compare [dark](Asap
 | Control displays | Audience slides, stage cues, HDMI lower thirds and supported DeckLink hardware |
 | Rehearse | Volunteer controls, countdowns, media checks and library backups |
 
-**Stream** sends lower thirds to an extended display for a switcher or streaming software. It does not start an online broadcast. The optional Blackmagic ATEM status check requires a separate SDK. Rehearse on your equipment before a live service.
+In Build 116, **Stream** sends standalone video and lyric lower thirds to an extended display for a switcher or streaming software. It does not start an online broadcast. The optional Blackmagic ATEM status check requires a separate SDK. Rehearse on your equipment before a live service.
 
 ## Contribute
 

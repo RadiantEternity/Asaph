@@ -37,8 +37,10 @@ struct Cue {
     var slide:Slide{deck.slides[index]}
     var next:String{deck.slides.indices.contains(index+1) ? deck.slides[index+1].text : "End of presentation"}
 }
-enum Feed:String,CaseIterable,Identifiable{
+enum Feed:String,CaseIterable,Identifiable,Codable{
     case audience="Audience",stage="Stage",stream="Stream · Lower third"
+    // Keep raw values stable for build 115 presets and session files.
+    var displayName:String{self == .stream ? "Stream · Text + video" : rawValue}
     var id:String{rawValue}
 }
 @MainActor final class Booth:ObservableObject {
@@ -70,7 +72,8 @@ enum Feed:String,CaseIterable,Identifiable{
     @Published var program:Cue?{didSet{
         if !automatic{queued=nil}
         if !automatic && mode != .speaker{haltRun()}
-        revision+=1;refreshMedia()
+        cancelLaunch()
+        endOutputTest(redraw:false);revision+=1;refreshMedia()
     }}
     let tvQueue=DispatchQueue(label:"church.asaph.video",qos:.userInitiated)
     var tvGeneration=0
@@ -78,6 +81,9 @@ enum Feed:String,CaseIterable,Identifiable{
     @Published var tvDestination=""
     var tvLabelKey=""
     var stageRefresh:Timer?
+    var testTimer:Timer?
+    @Published var outputTest:CGImage?
+    @Published var videoReceipt=""
     @Published var scanning=false
     @Published var devices=[VideoPort]()
     @Published var driverReady=false
@@ -109,6 +115,18 @@ enum Feed:String,CaseIterable,Identifiable{
     var fileRevision:Data?
     var locked=false
     var monitor:Any?
+    @Published var launchProfile=LaunchOutputs.load()
+    @Published var launchStatus=""
+    var activePort:VideoPort?
+    var activeRate=0
+    var pendingVideo:LaunchOutputs.Video?
+    var launchAttempt=0
+    var stateTimer:Timer?
+    var lastDeskState:DeskState?
+    @Published var previewFeed:Feed = .stream
+    @Published var stateNotice=""
+
+
     var deck:Deck{if let temporary,temporary.id==selected{return temporary};return library.decks.first{$0.id==selected} ?? library.decks[0]}
     init(){
         if FileManager.default.fileExists(atPath:Self.file.path){
@@ -132,6 +150,7 @@ enum Feed:String,CaseIterable,Identifiable{
                 self.connections=[:]
                 if self.outputs { self.scanDisplays() }
                 guard !self.windows.isEmpty else{return}
+                self.endOutputTest()
                 for item in self.windows.values {item.window.close()}
                 self.windows.removeAll()
                 self.error="Displays changed. Mac display routes closed. Check assignments before reopening."
@@ -221,6 +240,8 @@ enum Feed:String,CaseIterable,Identifiable{
         if !failed.isEmpty && !saveFailed{error="Could not read \(failed.joined(separator:", ")). Check the format, file size and available disk space. PDFs must be unlocked, up to 128 MB and 150 pages."}
     }
     func closeAll(){
+        cancelLaunch()
+        endOutputTest(redraw:false)
         stopTV()
         for item in windows.values { item.window.close() }
         windows.removeAll()
@@ -230,15 +251,17 @@ enum Feed:String,CaseIterable,Identifiable{
         screen != NSApp.mainWindow?.screen && screen != NSScreen.screens.first
     }
     func route(_ feed:Feed?,to screen:NSScreen){
+        endOutputTest()
         let id=screen.outputID
         guard let feed else {windows.removeValue(forKey:id)?.window.close();return}
-        guard canRoute(screen) else{return}
+        guard canRoute(screen) else{error="Display unavailable. Refresh Outputs and check the console and mirroring settings.";return}
         let w=windows[id]?.window ?? NSWindow(contentRect:screen.frame,styleMask:[.borderless],backing:.buffered,defer:false)
         w.isReleasedWhenClosed=false;w.backgroundColor = .black
         w.ignoresMouseEvents=true;w.level = .screenSaver
         w.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
-        w.contentView=NSHostingView(rootView:Output(b:self,feed:feed))
+        installFeed(feed,in:w)
         w.setFrame(screen.frame,display:true);windows[id]=(feed,w);w.orderFrontRegardless()
+        w.displayIfNeeded()
     }
     func check(_ ip:String){
         guard IPv4Address(ip) != nil else{result="Enter the switcher’s IPv4 address.";return}
@@ -271,7 +294,7 @@ struct Artwork:View {
                     Image(nsImage:poster).resizable().scaledToFill().frame(width:w,height:h).clipped().overlay(.black.opacity(d.darkness))
                 }else{Color.black}
             }else if let data=d.photo,let img=NSImage(data:data){
-                Image(nsImage:img).resizable().scaledToFill().frame(width:w,height:h).clipped().overlay(.black.opacity(0.4))
+                Image(nsImage:img).resizable().scaledToFill().frame(width:w,height:h).clipped().overlay(.black.opacity(d.dim ?? 0.4))
             }else if d.theme==3{Color.black}
             else{
                 let backdrop=Color(red:0.057,green:0.064,blue:0.09)
@@ -323,7 +346,7 @@ struct Frame:View{
                     if feed == .audience,c.layers.text,c.layers.branding,c.deck.scripture==true{CanvasContent(c:c,extrasOnly:true)}
                 }
             }.frame(width:w,height:h).clipped()
-        }.foregroundStyle(.white)
+        }.foregroundStyle(.white).environment(\.colorScheme,.dark)
     }
     func words(_ text:String,_ size:CGFloat)->some View{
         Text(text).font(.system(size:size,weight:.semibold)).multilineTextAlignment(.center).minimumScaleFactor(0.1).lineLimit(14).padding(.horizontal,size*1.4)
@@ -491,6 +514,7 @@ struct Routing:View{
                 NSApp.setActivationPolicy(.regular)
                 NSApp.activate(ignoringOtherApps:true)
                 guard b.monitor==nil else{return}
+                b.beginSession()
                 b.monitor=NSEvent.addLocalMonitorForEvents(matching:.keyDown){e in
                     if e.modifierFlags.contains([.command,.shift]),e.charactersIgnoringModifiers?.lowercased()=="k"{b.closeAll();return nil}
                     guard !b.about,!b.showCheck,!b.showService,!b.showLayers,!b.bibleOpen,b.listAction==nil,!b.outputs,!b.songs,b.editing==nil,b.error.isEmpty,NSApp.keyWindow?.attachedSheet==nil,!(NSApp.keyWindow?.firstResponder is NSTextView),e.modifierFlags.intersection([.command,.option,.control]).isEmpty else{return e}
@@ -503,10 +527,17 @@ struct Routing:View{
                     }
                     return nil
                 }
-            }.onDisappear{b.clear();b.closeAll();if let m=b.monitor{NSEvent.removeMonitor(m);b.monitor=nil}}
+            }.onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)){_ in b.endSession()}.onDisappear{b.endSession();b.clear();b.closeAll();if let m=b.monitor{NSEvent.removeMonitor(m);b.monitor=nil}}
         }.defaultSize(width:1370,height:850).windowResizability(.contentMinSize)
         .commands{
+            CommandGroup(replacing:.saveItem){
+                Button("Save State"){b.rememberDesk(manual:true)}.keyboardShortcut("s")
+                    .disabled(b.locked || b.saveFailed || b.editing != nil || b.temporary != nil)
+                Button("Restore Saved State"){b.recallDesk(manual:true)}
+                    .disabled(b.program != nil || b.mode != nil || b.volunteer || b.editing != nil || b.locked || b.saveFailed)
+            }
             CommandGroup(replacing:.appInfo){
+
                 Button("About Asaph"){b.about=true}.disabled(b.showCheck || b.showService || b.bibleOpen || b.outputs || b.songs || b.editing != nil || b.listAction != nil)
             }
             CommandGroup(after:.toolbar){
@@ -525,3 +556,76 @@ struct Routing:View{
     }
 }
 #endif
+
+struct DeskState:Codable,Equatable {
+    let playlist:UUID
+    let deck:UUID
+    let slide:Int?
+    let cueFirst:Bool
+    let browsing:Bool
+    let preview:Feed
+    let mediaOpen:Bool
+    let mediaID:UUID?
+    let filter:String
+    let search:String
+    let query:String
+}
+extension Booth {
+    var deskState:DeskState {
+        DeskState(playlist:library.current,deck:selected,slide:queued ?? currentIndex,cueFirst:cueFirst,
+                  browsing:browsing,preview:previewFeed,mediaOpen:binOpen,mediaID:bin.selected,
+                  filter:bin.filter,search:bin.search,query:query)
+    }
+    static func stateURL(_ manual:Bool)->URL {
+        file.deletingLastPathComponent().appendingPathComponent(manual ? "saved-state-v1.json" : "last-state-v1.json")
+    }
+    func rememberDesk(manual:Bool=false){
+        guard !locked,!saveFailed,temporary==nil,!loadingLibrary else{return}
+        let snapshot=deskState
+        if !manual && snapshot==lastDeskState{return}
+        do{
+            let data=try JSONEncoder().encode(snapshot)
+            try data.write(to:Self.stateURL(manual),options:.atomic)
+            if manual{stateNotice="State saved";rememberDesk()}else{lastDeskState=snapshot}
+        }catch{stateNotice="Could not save state";if manual{self.error=error.localizedDescription}}
+    }
+    func recallDesk(manual:Bool=false){
+        guard !locked,program==nil,mode==nil,!volunteer,!saveFailed else{return}
+        let file=Self.stateURL(manual)
+        guard FileManager.default.fileExists(atPath:file.path) else{
+            if manual{stateNotice="No saved state yet"};return
+        }
+        guard let data=try? LocalStore.read(file),let saved=try? JSONDecoder().decode(DeskState.self,from:data),
+              let list=library.lists.first(where:{$0.id==saved.playlist}),
+              let item=library.decks.first(where:{$0.id==saved.deck}),
+              saved.browsing || list.order.isEmpty || list.order.contains(item.id),
+              manual || library.current==saved.playlist else{
+            stateNotice="Saved state unavailable";return
+        }
+        if library.current != list.id{library.current=list.id}
+        selected=saved.deck;browsing=saved.browsing;cueFirst=saved.cueFirst
+        previewFeed=saved.preview;binOpen=saved.mediaOpen;query=saved.query
+        if (bin.defaults+bin.catalog.collections).contains(saved.filter){bin.filter=saved.filter}
+        bin.search=saved.search
+        bin.selected=bin.catalog.items.first(where:{$0.id==saved.mediaID})?.id
+        if let i=saved.slide,item.slides.indices.contains(i){queued=i}
+        stateNotice=manual ? "State restored" : "Session restored"
+        rememberDesk()
+    }
+    func beginSession(){
+        if stateTimer==nil{
+            recallDesk()
+            stateTimer=mainTimer(0.5,mode:.common){[weak self] in
+                guard let self else{return false}
+                self.rememberDesk()
+                return true
+            }
+        }
+        scheduleLaunchOutputs()
+    }
+    func endSession(){
+        guard let timer=stateTimer else{return}
+        timer.invalidate();stateTimer=nil
+        rememberDesk()
+    }
+}

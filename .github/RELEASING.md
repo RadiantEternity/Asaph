@@ -19,7 +19,7 @@ After approval to submit the finished app to Apple, run these commands from the 
 ```bash
 set -euo pipefail
 : "${ASAPH_SIGN_IDENTITY:?}" "${ASAPH_TEAM_ID:?}" "${ASAPH_NOTARY_PROFILE:?}"
-unset ATEM_SDK
+unset ATEM_SDK ASAPH_BOOTH_LOCAL
 bash build.sh
 v=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 app="Release-$v/Asaph.app"
@@ -30,6 +30,6 @@ xcrun stapler staple "$app"
 bash package.sh --public
 ```
 
-Public packaging checks Developer ID, bundle ID, team, hardened runtime, stapled ticket and macOS distribution preflight before and after compression. Rebuilding replaces the signature and requires another notarization. Test the final download on a separate Mac, including a real Monitor 3G. Hardened runtime library validation can affect third-party drivers. Keep library validation enabled and investigate any loading failure with the vendor.
+Public packaging checks Developer ID, bundle ID, team, hardened runtime, stapled ticket and macOS distribution preflight before and after compression. Rebuilding replaces the signature and requires another notarization. Test the final download on a separate Mac, including a real Monitor 3G. Review the [DeckLink exception](../SECURITY.md) before shipping. Verify that both architectures have only the expected entitlement and that a trusted Desktop Video installation loads. Recheck saved routes with Program clear.
 
 Create the version tag on the tested commit. Publish the matching source archive, license, build instructions, release notes and checksums alongside the signed Mac ZIP. Never substitute the preview ZIP if public checks fail.

@@ -4,6 +4,7 @@ extern "C" {
 #endif
 // All discovery and playback calls must be serialized on the video queue.
 int tvScan(void);
+long long tvPersistentID(int index);
 void tvForget(void);
 int tvDescribe(int index, char *name, int capacity, int *connections, int *bus, int *busy);
 int tvSupports(int index, int rate);

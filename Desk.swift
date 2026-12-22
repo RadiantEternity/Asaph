@@ -14,7 +14,7 @@ struct AboutAsaph:View {
             VStack(spacing:5){
                 Text("Asaph").font(.system(size:32,weight:.bold))
                 Text("Presentation software for churches.").font(.title3)
-                Text("1.1.2 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "114")).fontWeight(.semibold).foregroundStyle(amber)
+                Text("1.1.2 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "116")).fontWeight(.semibold).foregroundStyle(amber)
                 Text("For rehearsal. Keep a backup ready.").foregroundStyle(muted)
             }
             Divider()
@@ -111,7 +111,10 @@ struct DeskFooter:View{
             Text(b.feeds.isEmpty ? "Rehearsal" : "Outputs on").bold()
             Text(b.feeds.isEmpty ? "No external screens" : b.feeds.joined(separator:" · ")).foregroundStyle(muted).lineLimit(1)
             Spacer()
+            if !b.stateNotice.isEmpty{Text(b.stateNotice).lineLimit(1).foregroundStyle(muted)}
+            if !b.launchStatus.isEmpty && b.launchStatus.hasPrefix("Check"){Button("Check outputs"){b.outputs=true}.foregroundStyle(.orange)}
             if b.locked || b.saveFailed{
+
                 Button(b.locked ? "Saving disabled" : "Unsaved changes"){b.showCheck=true}.foregroundStyle(.orange)
             }
             hint("← →",b.cueFirst ? "Cue" : "Slides")
@@ -203,6 +206,7 @@ struct DeskSidebar:View{
 struct SlideWall:View{
     @ObservedObject var b:Booth
     @State private var columns=2
+    @State private var themeDraft:Deck?
     var body:some View{
         VStack(alignment:.leading,spacing:16){
             HStack{
@@ -211,6 +215,13 @@ struct SlideWall:View{
                     Text("\(b.deck.slides.count) slide\(b.deck.slides.count==1 ? "" : "s")   ·   \(backgroundName)").foregroundStyle(muted)
                 }
                 Spacer()
+                if !b.volunteer && b.deck.canStyle && b.temporary==nil {
+                    Tool("Theme","paintpalette"){themeDraft=b.deck}
+                        .disabled(b.locked).help("Change the theme, photo or motion background")
+                        .sheet(item:$themeDraft){deck in
+                            ThemePanel(b:b,bin:b.bin,draft:deck,slide:b.queued ?? b.currentIndex ?? 0)
+                        }
+                }
                 if !b.volunteer{Tool("Edit","pencil"){b.editing=b.deck}.keyboardShortcut("e").disabled(b.deck.asset != nil || b.deck.slides.first?.pageFile != nil)}
                 Menu{
                     Button("Large slides"){columns=2}
@@ -264,7 +275,7 @@ struct SlideWall:View{
 }
 struct ProgramRail:View{
     @ObservedObject var b:Booth
-    @State var view:Feed = .audience
+    var view:Feed {b.previewFeed}
     var body:some View{
         GeometryReader{g in
             let compact=g.size.height<565
@@ -274,7 +285,7 @@ struct ProgramRail:View{
                     Spacer()
                     Button{b.showLayers=true}label:{Label(b.layers.summary,systemImage:"square.3.layers.3d").foregroundStyle(b.layers.summary=="Layers" ? lilac : amber).padding(.horizontal,9).frame(height:29).background(tile,in:Capsule())}.buttonStyle(.plain).popover(isPresented:$b.showLayers){LayerPanel(b:b)}
                 }
-                Picker("Program preview",selection:$view){
+                Picker("Program preview",selection:$b.previewFeed){
                     Text("Audience").tag(Feed.audience);Text("Stream").tag(Feed.stream);Text("Stage").tag(Feed.stage)
                 }.labelsHidden().pickerStyle(.segmented)
                 LiveView(b:b,feed:view).boothCanvas().clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(b.routed(view)==nil ? edge : mint.opacity(0.55)))
@@ -292,6 +303,9 @@ struct ProgramRail:View{
                     HStack{Image(systemName:"xmark.rectangle");Text("Clear all screens").fontWeight(.medium);Spacer();Text("Esc").font(.caption)}.padding(.horizontal,13).frame(height:compact ? 33 : 39).foregroundStyle(deskColor(0xA51A30,0xFF9EA1)).background(Color.red.opacity(0.12),in:RoundedRectangle(cornerRadius:10))
                 }.buttonStyle(Touch())
                 if b.program?.deck.videoFile != nil{ClipControls(movies:b.movies)}
+                if b.program?.deck.standaloneMovie==true,b.routed(.stream) != nil {
+                    Label("Full-screen video · Bypass ATEM key",systemImage:"film").font(.caption).foregroundStyle(amber).fixedSize(horizontal:false,vertical:true)
+                }
                 Divider()
                 ScrollView{
                     VStack(alignment:.leading,spacing:9){
@@ -309,5 +323,118 @@ struct ProgramRail:View{
                 }
             }.padding(.horizontal,16).padding(.vertical,compact ? 10 : 18)
         }
+    }
+}
+
+// Theme edits stay in a draft until Apply. Program keeps its existing cue.
+struct ThemePanel:View {
+    @ObservedObject var b:Booth
+    @ObservedObject var bin:MediaBin
+    @State var draft:Deck
+    let slide:Int
+    @Environment(\.dismiss) private var dismiss
+    @State private var search=""
+    @State private var warning=""
+    private var choices:[MediaItem] {
+        bin.catalog.items.filter{search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)}
+    }
+    private var caption:String {
+        if let file=draft.motion{return bin.catalog.items.first{$0.file==file}?.name ?? "Motion"}
+        return draft.photo==nil ? themes[draft.theme] : "Photo"
+    }
+    var body:some View {
+        VStack(alignment:.leading,spacing:16){
+            HStack{
+                Text("Theme & background").font(.title2.bold())
+                Spacer()
+                Text(draft.title).foregroundStyle(muted).lineLimit(1)
+            }
+            HStack(alignment:.top,spacing:22){
+                VStack(alignment:.leading,spacing:12){
+                    Frame(cue:Cue(deck:draft,index:draft.slides.indices.contains(slide) ? slide : 0))
+                        .boothCanvas().frame(width:400,height:225).clipShape(RoundedRectangle(cornerRadius:10))
+                    HStack{
+                        Text(caption).fontWeight(.medium).lineLimit(1)
+                        Spacer()
+                        if draft.motion != nil || draft.photo != nil {
+                            Button(draft.motion != nil ? "Remove motion" : "Remove photo"){
+                                if draft.motion != nil{draft.motion=nil}else{draft.photo=nil}
+                                draft.dim=nil;warning=""
+                            }
+                        }
+                    }.frame(height:24)
+                    HStack{
+                        ForEach(themes.indices,id:\.self){i in
+                            let chosen=draft.motion==nil && draft.photo==nil && draft.theme==i
+                            Button{draft.chooseTheme(i);warning=""}label:{
+                                VStack(spacing:5){
+                                    Artwork(d:Deck(title:"",slides:[],theme:i))
+                                        .frame(width:92,height:52).clipShape(RoundedRectangle(cornerRadius:7))
+                                        .overlay(RoundedRectangle(cornerRadius:7).stroke(chosen ? mint : edge,lineWidth:chosen ? 2 : 1))
+                                    Text(themes[i]).font(.caption.bold()).foregroundStyle(chosen ? mint : Color.primary)
+                                }
+                            }.buttonStyle(.plain).accessibilityLabel(themes[i])
+                        }
+                    }
+                    if draft.motion != nil || draft.photo != nil{
+                        let amount=draft.dim ?? (draft.motion==nil ? 0.4 : 0.45)
+                        HStack {
+                            Text("Dim")
+                            Slider(value:Binding(get:{amount},set:{draft.dim=$0}),in:0...0.9,step:0.05)
+                            Text("\(Int((amount*100).rounded()))%").monospacedDigit().frame(width:40)
+                        }
+                    }
+                }.frame(width:400)
+                Divider()
+                VStack(alignment:.leading,spacing:10){
+                    HStack{
+                        Text("Photos & videos").font(.headline)
+                        Spacer()
+                        if bin.busy{ProgressView().controlSize(.small)}
+                        Button("Import…"){search="";bin.pick()}.disabled(bin.busy || bin.locked)
+                    }
+                    TextField("Search media",text:$search).textFieldStyle(.roundedBorder)
+                    if choices.isEmpty {
+                        Text(bin.catalog.items.isEmpty ? "Import a photo or video to use behind the words." : "No matching media.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                    }
+                    ScrollView{
+                        LazyVGrid(columns:[GridItem(.fixed(134)),GridItem(.fixed(134))],spacing:12){
+                            ForEach(choices){item in
+                                Button{
+                                    do{try draft.chooseBackground(item);warning=""}
+                                    catch{warning="Could not open this background."}
+                                }label:{
+                                    VStack(alignment:.leading,spacing:4){
+                                        ZStack(alignment:.bottomLeading){
+                                            Color.black
+                                            if let image=MediaBin.image(item.file+".jpg"){
+                                                Image(nsImage:image).resizable().scaledToFill().frame(width:132,height:74).clipped()
+                                            }
+                                            Image(systemName:item.movie ? "play.fill" : "photo").font(.caption).foregroundStyle(.white).padding(6).background(.black.opacity(0.55))
+                                        }.frame(width:132,height:74).clipShape(RoundedRectangle(cornerRadius:7))
+                                        Text(item.name).font(.caption).lineLimit(1).frame(width:132,alignment:.leading)
+                                    }
+                                }.buttonStyle(.plain).accessibilityLabel("Use "+item.name+" as background")
+                            }
+                        }.padding(.vertical,2)
+                    }
+                }.frame(width:288)
+            }.frame(height:400,alignment:.top)
+            Divider()
+            HStack{
+                Text(warning.isEmpty ? "Applies to this presentation across playlists on the next slide take." : warning)
+                    .font(.callout).foregroundStyle(warning.isEmpty ? muted : amber).fixedSize(horizontal:false,vertical:true)
+                Spacer()
+                Button("Cancel"){dismiss()}.keyboardShortcut(.cancelAction)
+                Button("Apply"){
+                    guard b.selected==draft.id,b.deck.canStyle,!b.locked,!b.volunteer else{return}
+                    let pending=b.queued
+                    b.add(draft)
+                    b.queued=pending
+                    if !b.saveFailed{dismiss()}else{warning="Save failed. Check the library."}
+                }.keyboardShortcut(.defaultAction).disabled(b.locked || b.volunteer || bin.busy || draft==b.deck)
+            }
+        }.padding(22)
+        .alert("Import media",isPresented:Binding(get:{!bin.message.isEmpty},set:{if !$0{bin.message=""}})){Button("OK"){bin.message=""}}message:{Text(bin.message)}
     }
 }

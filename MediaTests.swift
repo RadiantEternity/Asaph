@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import SwiftUI
 import AVFoundation
+import AVKit
 func makeMovie(_ url:URL)throws{
     let writer=try AVAssetWriter(outputURL:url,fileType:.mov)
     let input=AVAssetWriterInput(mediaType:.video,outputSettings:[AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:320,AVVideoHeightKey:180])
@@ -29,6 +30,23 @@ func makeMovie(_ url:URL)throws{
     @MainActor static func main() throws{
         _=NSApplication.shared
         let b=Booth()
+        func pixels(_ feed:Feed)->Data {
+            let renderer=ImageRenderer(content:ProgramView(cue:b.routed(feed),feed:feed,movies:b.movies).frame(width:640,height:360))
+            let image=renderer.cgImage!
+            return NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])!
+        }
+        func verifyStreams()throws{
+            let video=pixels(.stream)
+            precondition(video==pixels(.audience))
+            try video.write(to:URL(fileURLWithPath:".build/stream-video.png"))
+            b.tvFeed = .stream
+            precondition(b.sendsMovieToTV)
+            b.layers.atem=false
+            precondition(!b.sendsMovieToTV && b.routed(.stream)==nil && video != pixels(.stream))
+            b.layers=Layers();b.tvFeed = .audience
+            precondition(b.sendsMovieToTV)
+            print("Both feeds have matching video pixels. Stream blanking passed.")
+        }
         let tmp=Booth.file.deletingLastPathComponent()
         precondition(tmp.path.contains("AsaphTests"))
         let clip=tmp.appendingPathComponent("Motion.mov")
@@ -42,7 +60,40 @@ func makeMovie(_ url:URL)throws{
             c.items.append(try MediaBin.prepare(url))
         }
         let movie=try MediaBin.prepare(clip)
+        for _ in 0..<2 {
+            let preview=NSHostingView(rootView:LocalPreview(item:movie))
+            let window=NSWindow(contentRect:NSRect(x:0,y:0,width:700,height:450),styleMask:.borderless,backing:.buffered,defer:false)
+            window.isReleasedWhenClosed=false;window.alphaValue=0;window.contentView=preview;window.orderFront(nil)
+            RunLoop.main.run(until:Date().addingTimeInterval(0.65))
+            func containsPlayer(_ view:NSView)->Bool{
+                if let player=view as? AVPlayerView{return player.player?.currentItem != nil}
+                return view.subviews.contains(where:{containsPlayer($0)})
+            }
+            precondition(containsPlayer(preview) && b.program==nil)
+            window.contentView=nil;window.close()
+        }
+        print("Opened and closed native movie preview twice without changing Program")
+        if let path=ProcessInfo.processInfo.environment["ASAPH_TEST_CLIP"] {
+            let actual=try MediaBin.prepare(URL(fileURLWithPath:path))
+            let preview=NSHostingView(rootView:LocalPreview(item:actual))
+            let w=NSWindow(contentRect:NSRect(x:0,y:0,width:700,height:450),styleMask:.borderless,backing:.buffered,defer:false)
+            w.isReleasedWhenClosed=false;w.alphaValue=0;w.contentView=preview;w.orderFront(nil)
+            RunLoop.main.run(until:Date().addingTimeInterval(1.5))
+            w.contentView=nil;w.close()
+            b.program=Cue(deck:actual.deck,index:0)
+            let deadline=Date().addingTimeInterval(8)
+            while b.movies.image==nil && Date()<deadline{RunLoop.main.run(until:Date().addingTimeInterval(0.05))}
+            precondition(b.movies.image != nil && b.movies.repeating)
+            try verifyStreams()
+            let startFrame=pixels(.stream)
+            RunLoop.main.run(until:Date().addingTimeInterval(1.1))
+            precondition(startFrame != pixels(.stream))
+            try verifyStreams()
+            b.clear()
+            print("External clip preview, playback and clear passed")
+        }
         c.items.insert(movie,at:1)
+
         c.collections=["Sunday"]
         b.bin.store(c);b.bin.selected=c.items.first!.id
         b.bin.change(c.items[0].id){$0.favorite=true;$0.groups=["Sunday"]}
@@ -58,6 +109,10 @@ func makeMovie(_ url:URL)throws{
         let until=Date().addingTimeInterval(4)
         while b.movies.image==nil && Date()<until{RunLoop.main.run(until:Date().addingTimeInterval(0.05))}
         precondition(b.movies.image != nil)
+        let loopDeadline=Date().addingTimeInterval(5)
+        while b.movies.loops<1 && Date()<loopDeadline{RunLoop.main.run(until:Date().addingTimeInterval(0.05))}
+        precondition(b.movies.loops>0)
+        try verifyStreams()
         b.movies.toggle();precondition(b.movies.paused)
         b.program=nil;precondition(b.movies.image==nil)
         b.selected=samples[1].id;b.take(0)
@@ -68,7 +123,15 @@ func makeMovie(_ url:URL)throws{
         while b.movies.loops<1 && Date()<endTime{RunLoop.main.run(until:Date().addingTimeInterval(0.05))}
         precondition(b.movies.loops>0 && b.movies.image != nil)
         b.movies.toggle()
+        b.tvFeed = .stream
+        precondition(!b.sendsMovieToTV && pixels(.stream) != pixels(.audience))
+        let key=pixels(.stream)
+        b.tvFeed = .audience
+        precondition(b.sendsMovieToTV)
         let frame=b.movies.image!
+        b.movies.image=nil
+        precondition(pixels(.stream)==key)
+        b.movies.image=frame
         b.advance(1)
         precondition(b.movies.paused && b.movies.image === frame && b.program?.index==1 && b.movies.loops>0)
         b.movies.toggle()
@@ -98,6 +161,22 @@ func makeMovie(_ url:URL)throws{
         try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:".build/bin.png"))
         bin.background(c.items[2]);precondition(b.deck.photo != nil && b.program?.deck.photo==nil)
         b.take(0);precondition(b.movies.playingFile==nil && b.movies.image==nil)
+        var style=b.deck
+        try style.chooseBackground(movie)
+        precondition(style.motion==movie.file && style.photo != nil)
+        style.chooseTheme(2)
+        precondition(style.photo==nil && style.motion==nil && style.theme==2 && b.program?.deck.photo != nil)
+        b.add(style)
+        precondition(Booth().library.decks.first{$0.id==style.id}?.theme==2 && b.program?.deck.photo != nil)
+        b.take(0)
+        precondition(b.program?.deck.theme==2 && b.program?.deck.photo==nil)
+        let pane=NSHostingView(rootView:ThemePanel(b:b,bin:b.bin,draft:style,slide:0).environment(\.colorScheme,.dark).background(surface))
+        pane.frame.size=pane.fittingSize
+        pane.layoutSubtreeIfNeeded()
+        let capture=pane.bitmapImageRepForCachingDisplay(in:pane.bounds)!
+        pane.cacheDisplay(in:pane.bounds,to:capture)
+        try capture.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:".build/themes.png"))
+        print("Theme changes persisted and stayed off air until take")
         print("Media library, filters, playlist, movie decoding, pause, clear and background isolation passed")
     }
 }

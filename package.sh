@@ -21,6 +21,15 @@ verify() {
   for arch in arm64 x86_64; do
     details=$(codesign -d --arch "$arch" --verbose=4 "$bundle" 2>&1)
     [[ "$details" == *"runtime)"* || "$details" == *"runtime,"* ]] || { echo "Missing hardened runtime" >&2; exit 1; }
+    local entitlements
+    entitlements=$(mktemp "${TMPDIR:-/tmp}/asaph-entitlements.XXXXXXXX")
+    if ! codesign -d --arch "$arch" --entitlements - --xml "$bundle" > "$entitlements" ||
+       [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.cs.disable-library-validation' "$entitlements" 2>/dev/null)" != true ]]; then
+      rm -f "$entitlements"
+      echo "Missing DeckLink library validation exception for $arch" >&2
+      exit 1
+    fi
+    rm -f "$entitlements"
   done
   if ((public)); then
     if [[ "$details" != *"Authority=Developer ID Application:"* ]]; then
@@ -38,7 +47,7 @@ verify "$app"
 mkdir -p .build
 stage=$(mktemp -d .build/package.XXXXXXXX)
 ditto -c -k --keepParent "$app" "$stage/package.zip"
-for doc in RELEASE.md THIRD_PARTY.md LICENSE 'Asaph Features.pdf' Asaph-Features.png 'Evening Tide.mp4' 'Start Here.md' 'OnSong to Asaph.md' 'Blackmagic SDK Notice.txt' Scripture/Sources.txt Scripture/WEB-source.htm; do
+for doc in RELEASE.md THIRD_PARTY.md LICENSE 'Asaph Features.pdf' Asaph-Features.png 'Evening Tide.mp4' 'Start Here.md' 'Booth setup.md' 'OnSong to Asaph.md' 'Blackmagic SDK Notice.txt' Scripture/Sources.txt Scripture/WEB-source.htm; do
   [[ -f "$doc" && ! -L "$doc" ]] || exit 1
   /usr/bin/zip -q "$stage/package.zip" "$doc"
 done

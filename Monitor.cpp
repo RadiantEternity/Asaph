@@ -55,6 +55,15 @@ int tvScan(){
     return static_cast<int>(devices.size());
 }
 static bool valid(int index){return index>=0 && static_cast<size_t>(index)<devices.size();}
+long long tvPersistentID(int index){
+    if(!valid(index))return 0;
+    IDeckLinkProfileAttributes *attr=nullptr;
+    if(devices[index].device->QueryInterface(IID_IDeckLinkProfileAttributes,reinterpret_cast<void**>(&attr))!=S_OK || !attr)return 0;
+    int64_t value=0;
+    auto result=attr->GetInt(BMDDeckLinkPersistentID,&value);
+    attr->Release();
+    return result==S_OK ? value : 0;
+}
 int tvDescribe(int index,char *name,int capacity,int *connections,int *bus,int *busy){
     if(!valid(index)||!name||capacity<1||!connections||!bus||!busy)return 0;
     auto dev=devices[index].device;

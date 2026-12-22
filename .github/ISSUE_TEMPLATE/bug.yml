@@ -14,7 +14,7 @@ body:
     attributes:
       label: Asaph version and build
       description: Look under Asaph → About Asaph. If unknown, tell us where you got the app.
-      placeholder: "1.1.2 Alpha, build 114"
+      placeholder: "1.1.2 Alpha, build 116"
     validations:
       required: true
   - type: input
@@ -73,4 +73,4 @@ body:
     id: details
     attributes:
       label: Optional details or redacted screenshots
-      description: For display problems, include adapters, driver versions and frame rates if known. Please leave out sensitive details.
+      description: For display problems, include adapters, driver versions, frame rates, saved or manual routing and what appeared during the off-air color-bar test, if available. Please leave out sensitive details.
