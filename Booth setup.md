@@ -1,6 +1,8 @@
-# Asaph booth guide · Build 116
+# Asaph booth guide · Builds 116 and 117
 
 Quit other copies before opening Asaph. Back up your library and media first.
+
+[Watch the setup videos and choose a wiring plan for your Mac](https://github.com/RadiantEternity/Asaph/tree/main/docs/setup) · [Printable booth checklist](https://github.com/RadiantEternity/Asaph/blob/main/docs/setup/Asaph-Three-Screen-Setup.pdf)
 
 ## Sending a video to both feeds
 

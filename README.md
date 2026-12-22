@@ -1,7 +1,7 @@
 <p align="center"><img src="AsaphMark.png" width="96" alt="Asaph"></p>
 <h1 align="center">Asaph Alpha</h1>
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
-macOS 14+ · Apple silicon and Intel · 1.1.2 Alpha · Build 116</p>
+macOS 14+ · Apple silicon and Intel · Source 1.1.3 Alpha · Build 117</p>
 
 **[Download Asaph 1.1.2 Alpha for Mac · Build 116](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.2-alpha.2/Asaph-1.1.2-Alpha-116-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.2)
 
@@ -20,7 +20,17 @@ Choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to
 
 Build a Sunday playlist, cue the next lyric and keep a motion background running across verses. Send full slides to the room, current and next lines to the stage, and lower thirds to your stream. One Mac can run the console without any external displays connected.
 
-## New · Build 116
+## First launch in 1.1.3 Alpha
+
+The [source build](CONTRIBUTING.md) adds a guided setup for the booth. The signed Mac download above is Build 116 and uses the manual Outputs panel.
+
+1. Choose **Three screens** for the console, room TVs and stream. Choose **Four screens** to add Stage. Two-screen and custom setups are also available.
+2. Assign the connected displays and optional Blackmagic output while off air.
+3. Check the feed labels on the physical screens, then save the routes for launch.
+
+With an existing library, open **Help → Output Setup Assistant** after clearing Program. [Watch the assistant walkthrough](docs/setup/00-first-launch.mp4) or [choose your wiring plan](docs/setup/README.md).
+
+## Published version · Build 116
 
 Upgrading from [Build 114](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1)? Back up your library and rehearse saved routes before going live.
 
@@ -38,6 +48,8 @@ Import your own XMLBIBLE translations, compare verses and choose a feed for each
 Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 116. Developers can [build from source](CONTRIBUTING.md).
 
 Back up `~/Library/Application Support/Asaph Community` before opening a new build. There are no paid features or subscriptions.
+
+[Watch the setup videos and choose a wiring plan for your Mac](docs/setup/README.md) · [Printable booth checklist](docs/setup/Asaph-Three-Screen-Setup.pdf)
 
 ## Rehearse in a minute
 

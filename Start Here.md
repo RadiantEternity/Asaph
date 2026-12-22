@@ -1,4 +1,4 @@
-# Asaph 1.1.2 Alpha for Mac
+# Asaph 1.1.3 Alpha for Mac
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -8,11 +8,15 @@ Choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to
 
 ## Getting started on macOS 14 or later
 
-Quit older builds and back up `~/Library/Application Support/Asaph Community`. Unzip the Mac download, drag **Asaph.app** into **Applications**, open it and verify Build 116 in **About Asaph**. The earlier Build 114 download lacks saved routes, session recovery, Theme and standalone Stream video. Keep **Evening Tide.mp4** for the motion background exercise.
+Quit older builds and back up `~/Library/Application Support/Asaph Community`. Unzip the Mac download, drag **Asaph.app** into **Applications**, open it and verify the build number in **About Asaph**. The earlier Build 114 download lacks saved routes, session recovery, Theme and standalone Stream video. Keep **Evening Tide.mp4** for the motion background exercise.
 
 A new library starts with sample content. Existing Asaph Community libraries reopen automatically. Saved routes can reopen at launch. See the [booth guide](Booth%20setup.md). Keep a backup presentation system available during rehearsal.
 
 Choose View → Appearance for Dark, Light or System. Changing the console appearance keeps your slides in their original colors. Choose Asaph → About Asaph for the version, website and license.
+
+## First launch · Build 117
+
+Asaph starts **Output setup** for a fresh library. Choose **Set up later** for private rehearsal. Existing operators can press Esc to clear Program, leave Volunteer mode and open **Help → Output Setup Assistant**. Stay off air. Assignments take effect immediately. Check each name over the test bars, correct any swapped feeds, then confirm and save. Open **Help → Setup videos and guide** for offline training.
 
 ## The console
 
@@ -22,7 +26,7 @@ By default, clicking a slide puts it into Program. Turn on Cue first to preview 
 
 ## Before your first service
 
-1. Quit older Asaph builds. Verify version 1.1.2 in About Asaph. Keep an independent copy of ~/Library/Application Support/Asaph Community before changing versions. Older versions may discard newer settings.
+1. Quit older Asaph builds. Verify your version in About Asaph. Keep an independent copy of ~/Library/Application Support/Asaph Community before changing versions. Older versions may discard newer settings.
 2. Click Check → Export with media. Choose a folder outside Asaph’s data directory, ideally on another drive. This copies library.json, the media catalog, indexed media, linked assets and available posters. Unlisted files are skipped. Resolve missing media before exporting. It excludes previous snapshots, separate music tracks loaded in Service controls and Mac settings. Check for both `library.json` and the `Media` folder. On a fresh Mac, with Asaph closed, copy those two items into ~/Library/Application Support/Asaph Community. Save a separate backup of any existing destination library first.
 3. Use Check to inspect the active playlist for missing files. It checks file availability, not cable connections, codecs or sound levels. Verify each output and clip in rehearsal. Enable Volunteer mode after setup to restrict library changes. This toggle prevents accidental edits and has no password. Bible → Show passage allows temporary slides without changing the service.
 4. For a guest presentation, export PowerPoint or Keynote to PDF, then use Import. Each page becomes a still slide. Import runs in the background and targets the playlist selected at the start. Use unlocked PDFs up to 128 MB and 150 pages, with at most 256 MB of converted images. Animations and embedded sound are omitted. Use a multi-page PDF for an announcement loop.
@@ -116,6 +120,8 @@ For OnSong, see the included OnSong to Asaph guide. The booth operator reviews i
 3. Choose Import → SongSelect lyrics, open the website, sign in there, and download a lyric text file or paste lyrics you have permission to use. Review song credits, license information and reporting separately. Asaph has no direct catalog API or automatic reporting. For text import use blank lines for slide breaks and [Section name] for section labels. Long blocks split every four lines.
 4. Use Edit (⌘E) to adjust slides or select a background. A photo under 8 MB can be used for a whole presentation. Edit and save before taking a slide again. The service menu beside each title moves or removes it. Library retains removed items. Each saved playlist has its own service order. Local data is in ~/Library/Application Support/Asaph Community/library.json. Quit before copying it for backup.
 
+[Watch the setup videos and choose a wiring plan for your Mac](https://github.com/RadiantEternity/Asaph/tree/main/docs/setup) · [Printable booth checklist](https://github.com/RadiantEternity/Asaph/blob/main/docs/setup/Asaph-Three-Screen-Setup.pdf)
+
 ## M1 Mac mini booth wiring
 
 | Connection | Destination | Asaph setup |
@@ -124,7 +130,7 @@ For OnSong, see the included OnSong to Asaph guide. The booth operator reviews i
 | USB-C to HDMI | Blackmagic ATEM switcher | Extend desktop, choose Stream · Text + video in Outputs |
 | Thunderbolt | UltraStudio Monitor 3G → main TVs | Choose Audience beside Monitor 3G |
 
-In **Outputs**, choose the feed beside each device. Use the pencil to name it after its destination. Routes start off every launch. Labels are reminders only. Verify the actual signal after moving cables. The OS can report an adapter as DisplayPort or External even when its final plug is HDMI.
+In **Outputs**, choose the feed beside each device. Use the pencil to name it after its destination. Routes start off unless you have saved them with Save for launch. Labels are reminders only. Verify the actual signal after moving cables. The OS can report an adapter as DisplayPort or External even when its final plug is HDMI.
 
 Keep the switcher off air. Clear the program before assigning outputs. For Blackmagic, install Desktop Video and close other playback apps. Asaph checks playback modes on connected devices. It supports one Blackmagic playback route at a time and uses the saved video mode for automatic startup. If the TV stays blank, set that route to Off, then choose a compatible frame rate under Advanced. The playback card can report its capabilities even if the downstream TV is disconnected. HDMI and SDI connectors on a single playback channel share a feed. Audio uses the Mac’s selected output.
 

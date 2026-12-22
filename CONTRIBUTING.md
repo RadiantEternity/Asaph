@@ -11,7 +11,7 @@ bash test.sh
 bash build.sh
 ```
 
-Open Release-1.1.2/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
+Open Release-1.1.3/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
 
 By default, each operator chooses their own routes. The optional `ASAPH_BOOTH_LOCAL=1 bash build.sh` preset targets the [example booth](Booth%20setup.md). Use a standard build for packaging. After a standard build on Apple silicon, `bash routing-test.sh` lists compatible devices without opening a feed. Use `ASAPH_TEST_CLIP="Evening Tide.mp4" bash media-test.sh` to include the sample clip.
 
@@ -31,7 +31,7 @@ For guide changes, install ReportLab, Pillow and Poppler, then run bash features
 
 Fork the project, create a branch, run the relevant tests and open a pull request. Describe old and new behavior, including what reaches each output. Use sample content for screenshots. Submit only work you have permission to contribute under GPL-3.0-only. Keep vendor notices intact. Report security issues privately.
 
-## 1.1.2 verification
+## 1.1.3 verification
 
 Use a Swift 6 toolchain. All app and test builds enforce complete strict concurrency with warnings as errors. CI builds from the checked-out source without connected hardware. Run the GUI tests locally before a release.
 

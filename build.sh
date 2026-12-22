@@ -15,7 +15,7 @@ bin="$app/Contents/MacOS"
 mkdir -p "$bin" .build
 mkdir -p "$app/Contents/Resources"
 cp LICENSE "$app/Contents/Resources/LICENSE.txt"
-for asset in THIRD_PARTY.md "Blackmagic SDK Notice.txt" AsaphMark.png Asaph.icns "Asaph Features.pdf" Scripture/{Bible.sqlite,Sources.txt,WEB-source.htm}; do
+for asset in docs/setup/{00-first-launch.mp4,01-m1-mini.mp4,02-native-displays.mp4,03-rehearsal.mp4,Asaph-Three-Screen-Setup.pdf} THIRD_PARTY.md "Blackmagic SDK Notice.txt" AsaphMark.png Asaph.icns "Asaph Features.pdf" Scripture/{Bible.sqlite,Sources.txt,WEB-source.htm}; do
   [[ -f "$asset" && ! -L "$asset" ]] || { echo "Invalid resource $asset" >&2; exit 1; }
   cp "$asset" "$app/Contents/Resources/"
 done
@@ -30,7 +30,7 @@ for arch in arm64 x86_64; do
   fi
   clang++ -O2 -std=c++17 -target "$target" -ISDK -c Monitor.cpp -o ".build/tv-$arch.o"
   clang++ -O2 -std=c++17 -target "$target" -ISDK -c SDK/DeckLinkAPIDispatch.cpp -o ".build/dispatch-$arch.o"
-  swiftc ${flags[@]+"${flags[@]}"} -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -import-objc-header Monitor.h -lc++ ".build/tv-$arch.o" ".build/dispatch-$arch.o" TV.swift -sdk "$(bash mac-sdk.sh)" -target "$target" -module-cache-path .build/cache Import.swift Bible.swift BibleXML.swift ScriptureUI.swift Playlists.swift SetUI.swift Studio.swift Desk.swift Layers.swift Service.swift Recovery.swift Media.swift Asaph.swift -o "$stage/$arch"
+  swiftc ${flags[@]+"${flags[@]}"} -swift-version 6 -strict-concurrency=complete -warn-concurrency -warnings-as-errors -import-objc-header Monitor.h -lc++ ".build/tv-$arch.o" ".build/dispatch-$arch.o" TV.swift Setup.swift -sdk "$(bash mac-sdk.sh)" -target "$target" -module-cache-path .build/cache Import.swift Bible.swift BibleXML.swift ScriptureUI.swift Playlists.swift SetUI.swift Studio.swift Desk.swift Layers.swift Service.swift Recovery.swift Media.swift Asaph.swift -o "$stage/$arch"
 done
 if [[ -n "$sdk" ]]; then
   lipo -create "$stage/atem-arm64" "$stage/atem-x86_64" -output "$bin/ATEM"

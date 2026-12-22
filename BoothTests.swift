@@ -36,7 +36,8 @@ import SwiftUI
                 return false
             }
             precondition(!hasLight())
-            b.beginOutputTest()
+            b.beginOutputTest(identify:true)
+            precondition(!b.saveLaunchOutputs())
             precondition(w.contentView is NSImageView && hasLight())
             b.testTimer?.fire()
             precondition(b.outputTest==nil && !hasLight())
@@ -62,6 +63,36 @@ import SwiftUI
         #if !BOOTH_LOCAL
         precondition(LaunchOutputs.load(defaults:prefs)==nil)
         #endif
+        let wizard=Booth()
+        wizard.launchProfile=nil
+        precondition(wizard.offerSetup(prefs) && wizard.guidedSetup && wizard.outputs && wizard.feeds.isEmpty)
+        try snap(SetupAssistant(b:wizard),650,605,"SetupWelcome")
+        try snap(SetupAssistant(b:wizard,step:1,layout:.three),650,632,"SetupAssign",.light)
+        try snap(SetupAssistant(b:wizard,step:2,layout:.three),650,585,"SetupReview")
+        wizard.dismissSetup(prefs)
+        precondition(!wizard.guidedSetup && !wizard.outputs && !wizard.offerSetup(prefs))
+        wizard.openSetup()
+        precondition(wizard.guidedSetup)
+        wizard.dismissSetup(prefs)
+        prefs.removeObject(forKey:Booth.setupKey)
+        wizard.launchProfile=preset
+        precondition(!wizard.offerSetup(prefs))
+        wizard.launchProfile=nil
+        wizard.take(0)
+        precondition(!wizard.offerSetup(prefs))
+        wizard.clear()
+        precondition(BoothLayout.three.remaining([.audience,.stream])==nil)
+        precondition(BoothLayout.three.remaining([.audience,.audience]) != nil)
+        precondition(BoothLayout.four.remaining([.audience,.stream]) != nil)
+        precondition(BoothLayout.four.remaining(Feed.allCases)==nil)
+        precondition(BoothLayout.custom.remaining([]) != nil && BoothLayout.custom.remaining([.stage])==nil)
+        precondition(BoothLayout.pair.remaining([.audience])==nil)
+        precondition(BoothLayout.suggested(2) == .three && BoothLayout.suggested(3) == .four)
+        let bars=Booth.colorBars()!
+        let label=Booth.labeledBars(bars,"Display 2",.audience)!
+        precondition(label.width==1920 && label.height==1080)
+        try NSBitmapImageRep(cgImage:label).representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:".build/SetupBars.png"))
+        print("First launch, skip, reopen, existing profile, layout and identification passed")
         preset.store(prefs)
         precondition(LaunchOutputs.load(defaults:prefs)==preset)
         LaunchOutputs(screens:[],video:nil).store(prefs)

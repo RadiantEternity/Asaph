@@ -95,7 +95,9 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
     @Published var error=""
     @Published var editing:Deck?
     @Published var importing=false
-    @Published var outputs=false
+    @Published var guidedSetup=false
+    @Published var outputs=false {didSet{if !outputs {guidedSetup=false}}}
+    private var firstLibrary=false
     @Published var listAction:ListAction?
     @Published var songs=false
     @Published var bibleOpen=false
@@ -142,7 +144,7 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
                 do{try Vault.snapshot();lastBackup=Date()}catch{self.error="Backup failed. "+error.localizedDescription}
                 loadingLibrary=true;library=l;loadingLibrary=false;selected=l.service.first?.id ?? l.decks[0].id
             }catch{locked=true;self.error="Library unavailable. Saving disabled to preserve the original file. \(error.localizedDescription)"}
-        }else{save()}
+        }else{firstLibrary=true;save()}
         NotificationCenter.default.addObserver(forName:NSApplication.didChangeScreenParametersNotification,object:nil,queue:.main){[weak self] _ in
             // This notification is explicitly delivered by OperationQueue.main.
             MainActor.assumeIsolated {
@@ -490,6 +492,10 @@ struct Routing:View{
     @ObservedObject var b:Booth
     @AppStorage("atemIP") var ip=""
     var body:some View{
+        if b.guidedSetup {SetupAssistant(b:b)}
+        else {manual}
+    }
+    private var manual:some View{
         VStack(alignment:.leading,spacing:16){
             RoutePicker(b:b)
             if Bundle.main.url(forAuxiliaryExecutable:"ATEM") != nil {
@@ -500,7 +506,10 @@ struct Routing:View{
             }
             Text(b.result.isEmpty ? "Optional one-time status check. No switching commands." : b.result).foregroundStyle(mint)
             }
-            HStack{Button("Close all outputs"){b.closeAll()};Spacer();Tool("Done","checkmark",true){b.outputs=false}.keyboardShortcut(.cancelAction)}
+            HStack{
+                Button("Setup Assistant"){b.openSetup()}.disabled(!b.setupReady)
+                    .help("Clear Program and stop timers before starting setup.")
+                Button("Close all outputs"){b.closeAll()};Spacer();Tool("Done","checkmark",true){b.outputs=false}.keyboardShortcut(.cancelAction)}
         }.padding(22).frame(width:586)
     }
 }
@@ -546,6 +555,11 @@ struct Routing:View{
                 }
             }
             CommandGroup(replacing:.help){
+                Button("Output Setup Assistant…"){b.openSetup()}
+                    .disabled(!b.setupReady || b.outputs || b.about || b.showCheck || b.bibleOpen || b.songs || b.editing != nil || b.listAction != nil)
+                Menu("Setup videos and guide"){
+                    ForEach(SetupFiles.allCases){file in Button(file.title){file.open()}}
+                }
                 Link("Report a Bug on GitHub…",destination:bugReportURL)
                 Link("Radiant Eternity",destination:developerURL)
                 Button("Asaph Features"){
@@ -620,6 +634,10 @@ extension Booth {
                 self.rememberDesk()
                 return true
             }
+        }
+        if firstLibrary {
+            firstLibrary=false
+            if offerSetup(){return}
         }
         scheduleLaunchOutputs()
     }

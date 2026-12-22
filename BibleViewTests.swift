@@ -5,7 +5,7 @@ import SwiftUI
         _=NSApplication.shared
         let b=Booth()
         precondition(Booth.file.path.contains("AsaphTests"))
-        b.bible=try Bible("Release-1.1.2/Asaph.app/Contents/Resources/Bible.sqlite")
+        b.bible=try Bible("Release-1.1.3/Asaph.app/Contents/Resources/Bible.sqlite")
         b.selected=samples[1].id;b.take(0)
         let verses=try b.bible!.search("John 3:16-18","WEB").verses
         let d=Reading(verses:verses).deck("WEB",1)

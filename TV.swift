@@ -261,6 +261,7 @@ private struct RouteRow:View {
 }
 struct RoutePicker:View {
     @ObservedObject var b:Booth
+    var guided=false
     @AppStorage("tvRate") var rate=5994
     @State private var advanced=false
     var ports:[VideoPort]{b.devices.filter{!$0.busy && !$0.rates.isEmpty}}
@@ -272,13 +273,14 @@ struct RoutePicker:View {
                 if b.scanning && b.devices.isEmpty {ProgressView().controlSize(.small)}
                 Button("Refresh"){b.scanDisplays();b.scanPorts()}.disabled(b.scanning)
             }
-            HStack {
+            if !guided { HStack {
                 Button("Save for launch"){b.saveLaunchOutputs()}
                     .disabled(b.feeds.isEmpty || b.tvBusy || b.outputTest != nil)
                 Button("Forget saved outputs"){b.forgetLaunchOutputs()}
                     .disabled(b.launchProfile==nil)
                 Spacer()
                 Text("Changes go live immediately.").font(.caption).foregroundStyle(muted)
+            }
             }
             if !b.launchStatus.isEmpty {
                 Text(b.launchStatus).font(.caption).fixedSize(horizontal:false,vertical:true)
@@ -328,6 +330,7 @@ struct RoutePicker:View {
                     }
                 }.padding(.trailing,6).frame(maxWidth:.infinity,alignment:.leading)
             }.frame(height:300)
+            if !guided {
             Divider()
             if !b.feeds.isEmpty {
                 HStack {
@@ -338,6 +341,7 @@ struct RoutePicker:View {
                 }
             }
             Text("Stream sends standalone videos full screen and lyrics as lower thirds. Bypass the switcher key for video.").font(.callout).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+            }
         }
         .onAppear{b.cancelLaunch();b.scanDisplays();b.scanPorts()}
         .onDisappear{b.endOutputTest();b.releaseScan()}
@@ -373,13 +377,14 @@ extension Booth {
         }
         return ctx.makeImage()
     }
-    func beginOutputTest(){
+    func beginOutputTest(identify:Bool=false){
         guard canTestOutputs,let bars=Self.colorBars() else{return}
-        outputTest=bars
+        outputTest=identify && tvOn ? Self.labeledBars(bars,"Blackmagic",tvFeed) ?? bars : bars
         // Bypass slide layout, media and SwiftUI transitions on both paths.
-        for (_,w) in windows.values {
+        for (feed,w) in windows.values {
+            let pattern=identify ? Self.labeledBars(bars,w.screen?.setupName ?? "Mac display",feed) ?? bars : bars
             let view=NSImageView(frame:w.contentLayoutRect)
-            view.image=NSImage(cgImage:bars,size:NSSize(width:1920,height:1080))
+            view.image=NSImage(cgImage:pattern,size:NSSize(width:1920,height:1080))
             view.imageScaling = .scaleProportionallyUpOrDown
             view.autoresizingMask=[.width,.height]
             w.contentView=view;w.orderFrontRegardless();w.displayIfNeeded()
@@ -451,7 +456,7 @@ extension VideoPort {
     }
 }
 extension Booth {
-    func saveLaunchOutputs(){
+    @discardableResult func saveLaunchOutputs()->Bool{
         var screens=[LaunchOutputs.Screen]()
         for screen in NSScreen.screens {
             guard let feed=windows[screen.outputID]?.feed,canRoute(screen),
@@ -459,8 +464,8 @@ extension Booth {
             screens.append(.init(key:screen.labelKey,name:screen.localizedName,feed:feed,
                                  width:mode.pixelWidth,height:mode.pixelHeight,rate:Int((mode.refreshRate*100).rounded())))
         }
-        guard screens.count==windows.count,!tvBusy,!feeds.isEmpty else{
-            launchStatus="Check display assignments before saving.";return
+        guard screens.count==windows.count,!tvBusy,!feeds.isEmpty,outputTest==nil,!tvOn || activePort != nil else{
+            launchStatus="Check display assignments before saving.";return false
         }
         let video:LaunchOutputs.Video? = tvOn ? activePort.map{
             .init(model:$0.model,id:$0.hardwareID,feed:tvFeed,rate:activeRate)
@@ -468,6 +473,7 @@ extension Booth {
         let profile=LaunchOutputs(screens:screens,video:video)
         profile.store();launchProfile=profile
         launchStatus="Saved for launch. Program will start clear."
+        return true
     }
     func cancelLaunch(){
         launchAttempt+=1;pendingVideo=nil
