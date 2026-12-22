@@ -1,10 +1,10 @@
-# Asaph 1.1.3 Alpha · Build 117 · Source preview
+# Asaph 1.1.3 Alpha · Build 117
 
 - First-launch setup counts the console separately from connected destinations. Existing libraries retain their startup behavior.
 - Choose a layout, assign feeds off air and test each screen with labeled color bars before saving.
 - Open **Help → Setup videos and guide** for four offline videos and the printable checklist. [Training and wiring diagrams](https://github.com/RadiantEternity/Asaph/tree/main/docs/setup) are also on GitHub.
 
-The published 1.1.2 Alpha Build 116 download does not include this assistant. Test the new build on your physical displays before relying on it.
+Signed by Radiant Eternity and notarized by Apple for macOS 14 or later. Back up your library and rehearse off air. Build 117 needs physical Blackmagic and Intel testing.
 
 # Asaph 1.1.2 Alpha · Build 116
 

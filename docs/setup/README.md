@@ -1,12 +1,12 @@
 # Set up three screens with Asaph
 
-For Asaph on macOS 14 or later. **Rehearse off air.** Back up your library and keep a fallback available. [Download Build 116](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.2) and confirm the build under **About Asaph**.
+For Asaph on macOS 14 or later. **Rehearse off air.** Back up your library and keep a fallback available. [Download Build 117](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.3-alpha.1) and confirm the build under **About Asaph**.
 
 This guide counts the booth console, the room TVs and the switcher input as **three destinations**. The console stays private. Expect **Outputs • 2** in Asaph. Several TVs sharing the same picture through a distribution system count as one feed.
 
 ## First launch in 1.1.3 Alpha · Build 117
 
-[Build 117 from source](../../CONTRIBUTING.md) to use the assistant. Build 116 users can follow the wiring plans and manual controls below.
+Use Build 117 for guided setup. Build 116 users can follow the wiring plans and manual controls below.
 
 Connect your hardware and set up extended displays before opening Asaph. New libraries open the assistant once. **Set up later** lets you rehearse privately. When upgrading or returning later, clear Program with Esc, stop any timer, leave Volunteer mode and open **Help → Output Setup Assistant** or **Outputs → Setup Assistant**. Opening the assistant does not take a slide.
 
@@ -18,14 +18,14 @@ Under **Help → Setup videos and guide**, open the bundled MP4s and printable P
 
 ### Watch the setup videos
 
-Each MP4 uses on-screen instructions without audio. The Outputs examples show simulated devices in the Build 116 interface. Your hardware names may differ.
+Each MP4 uses on-screen instructions without audio. The assistant video shows Build 117. The other videos show the manual controls in Build 116. Device examples are simulated. Your hardware names may differ.
 
 - [First-launch assistant · Build 117 · 1 min 09 sec](00-first-launch.mp4)
 - [M1 mini with UltraStudio Monitor 3G · 1 min 13 sec](01-m1-mini.mp4)
 - [M4 mini or compatible MacBook Pro · 1 min 13 sec](02-native-displays.mp4)
 - [Test, save and rehearse · 1 min 14 sec](03-rehearsal.mp4)
 
-[Print the two-page booth guide](Asaph-Three-Screen-Setup.pdf) · [Read the full operator guide](https://github.com/RadiantEternity/Asaph/blob/v1.1.2-alpha.2/Start%20Here.md)
+[Print the two-page booth guide](Asaph-Three-Screen-Setup.pdf) · [Read the full operator guide](https://github.com/RadiantEternity/Asaph/blob/v1.1.3-alpha.1/Start%20Here.md)
 
 ## 1. Identify your Mac
 
@@ -43,7 +43,7 @@ Open **Apple menu → About This Mac**. Read the exact chip name. A MacBook Pro 
 
 Base M3 dual external mode requires a closed lid, power, external keyboard and mouse or trackpad, and macOS Sonoma 14.3 or newer on Air or 14.6 or newer on Pro. A conventional hub does not raise the Mac's native limit. An HDMI splitter repeats one picture.
 
-**Need Stage too?** Console + Audience + Stream + Stage requires four independent destinations. On an M4 mini or two-external-display laptop, use the three native screens for Console, Stream and Stage and a Monitor 3G for Audience. On a Max laptop, use the built-in console and three external displays. On an M1 mini with its two native displays and one Monitor 3G already in use, choose between Stream and Stage or move one job to another system. Build 116 supports one Blackmagic playback device at a time.
+**Need Stage too?** Console + Audience + Stream + Stage requires four independent destinations. On an M4 mini or two-external-display laptop, use the three native screens for Console, Stream and Stage and a Monitor 3G for Audience. On a Max laptop, use the built-in console and three external displays. On an M1 mini with its two native displays and one Monitor 3G already in use, choose between Stream and Stage or move one job to another system. Asaph supports one Blackmagic playback device at a time.
 
 ## 2. Connect everything before launching
 
