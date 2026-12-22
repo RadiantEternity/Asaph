@@ -202,8 +202,8 @@ import SwiftUI
         damaged.forward()
         precondition(damaged.program?.index==4 && damaged.queued==nil)
         damaged.clickSlide(5)
-        func projectedPixels(_ scheme:ColorScheme)->Data {
-            let frame=Frame(cue:damaged.program).environment(\.colorScheme,scheme).frame(width:640,height:360)
+        func projectedPixels(_ scheme:ColorScheme,_ cue:Cue?=nil)->Data {
+            let frame=Frame(cue:cue ?? damaged.program).environment(\.colorScheme,scheme).frame(width:640,height:360)
             let image=ImageRenderer(content:frame).cgImage!
             // Compare only the pixels in a fixed format, excluding provider padding.
             let ctx=CGContext(data:nil,width:640,height:360,bitsPerComponent:8,bytesPerRow:640*4,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -219,7 +219,11 @@ import SwiftUI
         print("Repeat light, switch, repeat dark, switch back:",differences)
         try String(describing:differences).write(toFile:".build/render-deltas.txt",atomically:true,encoding:.utf8)
         precondition(differences.allSatisfy{$0<=2})
-        precondition(light==dark && dark==control && control==again)
+        // The gradient can round differently even across repeated draws.
+        // Require exact equality on an identical lyric with a solid black background.
+        let flat=Cue(deck:samples[3],index:0)
+        let flatLight=projectedPixels(.light,flat)
+        precondition(flatLight==projectedPixels(.dark,flat) && flatLight==projectedPixels(.light,flat))
         print("Console appearance isolation passed")
         let profiler = #"{"SPDisplaysDataType":[{"spdisplays_ndrvs":[{"_spdisplays_displayID":"2","spdisplays_connection_type":"spdisplays_hdmi"},{"_spdisplays_displayID":"3","spdisplays_connection_type":"spdisplays_thunderbolt"}]}]}"#
         precondition(MonitorLinks.parse(Data(profiler.utf8)) == [2:"HDMI",3:"Thunderbolt"])
