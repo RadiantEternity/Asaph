@@ -1,9 +1,9 @@
 <p align="center"><img src="AsaphMark.png" width="96" alt="Asaph"></p>
 <h1 align="center">Asaph Alpha</h1>
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
-macOS 14+ · Apple silicon and Intel · 1.1.2 Alpha · Source build 116</p>
+macOS 14+ · Apple silicon and Intel · 1.1.2 Alpha · Build 116</p>
 
-**[Download Asaph 1.1.2 Alpha for Mac · Build 114](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.2-alpha.1/Asaph-1.1.2-Alpha-114-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1)
+**[Download Asaph 1.1.2 Alpha for Mac · Build 116](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.2-alpha.2/Asaph-1.1.2-Alpha-116-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.2)
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -20,9 +20,9 @@ Choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to
 
 Build a Sunday playlist, cue the next lyric and keep a motion background running across verses. Send full slides to the room, current and next lines to the stage, and lower thirds to your stream. One Mac can run the console without any external displays connected.
 
-## New in the source · Build 116
+## New · Build 116
 
-The [Mac download](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1) is still Build 114. To try these changes, [build from source](CONTRIBUTING.md).
+Upgrading from [Build 114](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.2-alpha.1)? Back up your library and rehearse saved routes before going live.
 
 - **Save your setup.** Assign displays once and choose **Save for launch**. Check each feed with a 10-second color-bar test before service.
 - **Pick up where you left off.** Asaph reopens with the last slide cued for review and Program clear. Press ⌘S to save a separate checkpoint.
@@ -35,7 +35,7 @@ Read the [booth guide](Booth%20setup.md) for the 1080p30 example, Blackmagic dri
 
 Import your own XMLBIBLE translations, compare verses and choose a feed for each connected screen. See [Start Here](Start%20Here.md) for setup and limitations.
 
-Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 114. Developers can [build from source](CONTRIBUTING.md).
+Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 116. Developers can [build from source](CONTRIBUTING.md).
 
 Back up `~/Library/Application Support/Asaph Community` before opening a new build. There are no paid features or subscriptions.
 

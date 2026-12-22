@@ -1,6 +1,6 @@
-# Asaph 1.1.2 Alpha · Build 116 source update
+# Asaph 1.1.2 Alpha · Build 116
 
-Build 114 remains the published Mac pre-release. Build 116 adds these features for rehearsal on macOS 14 or later.
+Build 116 adds these features for rehearsal on macOS 14 or later.
 
 - Save output routes by device and video mode. Test active destinations with color bars and check whether macOS shows the window or the Blackmagic driver accepts a frame.
 - Load the separately signed DeckLink framework with a hardened runtime entitlement. See [Security](SECURITY.md) before building.

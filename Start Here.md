@@ -8,7 +8,7 @@ Choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to
 
 ## Getting started on macOS 14 or later
 
-Quit older builds and back up `~/Library/Application Support/Asaph Community`. Unzip the Mac download, drag **Asaph.app** into **Applications**, open it and check **About Asaph**. This guide covers source Build 116. The earlier Build 114 download lacks saved routes, session recovery, Theme and standalone Stream video. Keep **Evening Tide.mp4** for the motion background exercise.
+Quit older builds and back up `~/Library/Application Support/Asaph Community`. Unzip the Mac download, drag **Asaph.app** into **Applications**, open it and verify Build 116 in **About Asaph**. The earlier Build 114 download lacks saved routes, session recovery, Theme and standalone Stream video. Keep **Evening Tide.mp4** for the motion background exercise.
 
 A new library starts with sample content. Existing Asaph Community libraries reopen automatically. Saved routes can reopen at launch. See the [booth guide](Booth%20setup.md). Keep a backup presentation system available during rehearsal.
 
