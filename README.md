@@ -1,9 +1,9 @@
 <p align="center"><img src="AsaphMark.png" width="96" alt="Asaph"></p>
 <h1 align="center">Asaph Alpha</h1>
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
-macOS 14+ · Apple silicon and Intel · 1.1.4 Alpha · Build 118</p>
+macOS 14+ · Apple silicon and Intel · 1.1.5 Alpha · Build 119</p>
 
-**[Download Asaph 1.1.4 Alpha for Mac · Build 118](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.4-alpha.1/Asaph-1.1.4-Alpha-118-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.4-alpha.1)
+**[Download Asaph 1.1.5 Alpha for Mac · Build 119](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.5-alpha.1/Asaph-1.1.5-Alpha-119-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.5-alpha.1)
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -20,6 +20,10 @@ Choose **Help → Report a Bug on GitHub…** or use **About Asaph**. Sign in to
 
 Build a Sunday playlist, cue the next lyric and keep a motion background running across verses. Send full slides to the room, current and next lines to the stage, and lower thirds to your stream. One Mac can run the console without any external displays connected.
 
+## Service readiness and output recovery
+
+Open **Check → Service readiness** before a service. Check the picture at each destination, rehearse the sound path and review any missing routes. Choose **?** for the booth guide. [See Build 119 changes](RELEASE.md).
+
 ## Output Memory
 
 - Open **Outputs** to see the saved destinations. Build 117 startup routes carry over.
@@ -27,9 +31,9 @@ Build a Sunday playlist, cue the next lyric and keep a motion background running
 - If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
 - **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
 
-## First launch in 1.1.4 Alpha
+## First launch in 1.1.5 Alpha
 
-Build 118 opens the Output Setup Assistant for a new library. Choose **Set up later** to rehearse privately.
+Build 119 opens the Output Setup Assistant for a new library. Choose **Set up later** to rehearse privately.
 
 1. Choose **Three screens** for the console, room TVs and stream. Choose **Four screens** to add Stage. Two-screen and custom setups are also available.
 2. Assign the connected displays and optional Blackmagic output while off air.
@@ -52,7 +56,7 @@ Read the [booth guide](Booth%20setup.md) for the 1080p30 example, Blackmagic dri
 
 Import your own XMLBIBLE translations, compare verses and choose a feed for each connected screen. See [Start Here](Start%20Here.md) for setup and limitations.
 
-Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 118. Developers can [build from source](CONTRIBUTING.md).
+Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 119. Developers can [build from source](CONTRIBUTING.md).
 
 Back up `~/Library/Application Support/Asaph Community` before opening a new build. There are no paid features or subscriptions.
 

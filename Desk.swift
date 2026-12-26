@@ -14,7 +14,7 @@ struct AboutAsaph:View {
             VStack(spacing:5){
                 Text("Asaph").font(.system(size:32,weight:.bold))
                 Text("Presentation software for churches.").font(.title3)
-                Text("1.1.4 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "118")).fontWeight(.semibold).foregroundStyle(amber)
+                Text("1.1.5 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "119")).fontWeight(.semibold).foregroundStyle(amber)
                 Text("For rehearsal. Keep a backup ready.").foregroundStyle(muted)
             }
             Divider()
@@ -72,6 +72,7 @@ extension Booth{
     }
 }
 struct DeskHeader:View{
+    @State private var guide=false
     @ObservedObject var b:Booth
     var body:some View{
         HStack(spacing:9){
@@ -96,10 +97,13 @@ struct DeskHeader:View{
             Tool("Bible","book.closed"){b.bibleOpen=true}.keyboardShortcut("b")
             Tool("Media","photo.stack",b.binOpen){b.binOpen.toggle()}.keyboardShortcut("m",modifiers:[.command,.shift])
             Spacer()
+            Button{guide=true}label:{Image(systemName:"questionmark.circle").font(.title3)}
+                .buttonStyle(.plain).accessibilityLabel("Booth guide").help("Present, troubleshoot or recover")
+                .popover(isPresented:$guide){BoothHelp(b:b)}
             ServiceButton(b:b,sound:b.sound).padding(.horizontal,12).frame(height:35).background(tile,in:RoundedRectangle(cornerRadius:10))
             Tool(b.volunteer ? "Volunteer" : "Check",b.volunteer ? "lock.fill" : "checkmark.shield"){b.showCheck=true}
             Divider().frame(height:22).padding(.horizontal,3)
-            Tool(b.feeds.isEmpty ? "Outputs off" : "Outputs • \(b.feeds.count)","display.2",!b.feeds.isEmpty){b.outputs=true}
+            OutputButton(b:b)
         }.padding(.horizontal,20).frame(height:70).background(surface)
     }
 }
@@ -112,7 +116,6 @@ struct DeskFooter:View{
             Text(b.feeds.isEmpty ? "No external screens" : b.feeds.joined(separator:" · ")).foregroundStyle(muted).lineLimit(1)
             Spacer()
             if !b.stateNotice.isEmpty{Text(b.stateNotice).lineLimit(1).foregroundStyle(muted)}
-            if !b.launchStatus.isEmpty && b.launchStatus.hasPrefix("Check"){Button("Check outputs"){b.outputs=true}.foregroundStyle(.orange)}
             if b.locked || b.saveFailed{
 
                 Button(b.locked ? "Saving disabled" : "Unsaved changes"){b.showCheck=true}.foregroundStyle(.orange)
@@ -120,7 +123,7 @@ struct DeskFooter:View{
             hint("← →",b.cueFirst ? "Cue" : "Slides")
             hint("Space",b.queued==nil ? "Next" : "Take")
             hint("Esc","Clear")
-            hint("⇧⌘K","Close outputs")
+            if !b.volunteer {hint("⇧⌘K","Close outputs")}
             Divider().frame(height:16).padding(.horizontal,6)
             Text(Date(),style:.time).monospacedDigit().fontWeight(.semibold)
         }.font(.system(size:12)).padding(.horizontal,18).frame(height:40).background(surface)
@@ -134,7 +137,9 @@ struct DeskSidebar:View{
     @FocusState var searching:Bool
     var body:some View{
         VStack(alignment:.leading,spacing:14){
-            SetBar(b:b).disabled(b.volunteer)
+            if b.volunteer {
+                Label(b.library.name,systemImage:"lock.fill").font(.headline).lineLimit(1)
+            }else{SetBar(b:b)}
             HStack(spacing:4){
                 tab("Service",false,"list.number")
                 tab("Library",true,"books.vertical")
@@ -150,7 +155,7 @@ struct DeskSidebar:View{
             ScrollView{
                 LazyVStack(spacing:4){
                     ForEach(rows,id:\.offset){i,d in row(d,i)}
-                    if rows.isEmpty{Text(b.query.isEmpty ? "Open Library and use + to add a presentation." : "No presentations found.").foregroundStyle(muted).padding(.top,14)}
+                    if rows.isEmpty{Text(b.query.isEmpty ? (b.volunteer ? "Choose Library or ask the operator to prepare this service.":"Open Library and use + to add a presentation.") : "No presentations found.").foregroundStyle(muted).padding(.top,14)}
                 }
             }
             if !b.volunteer{
@@ -230,10 +235,14 @@ struct SlideWall:View{
                 }label:{Image(systemName:columns==1 ? "list.bullet" : columns==2 ? "square.grid.2x2" : "square.grid.3x3")}.fixedSize().menuStyle(.borderlessButton).padding(8).background(tile,in:RoundedRectangle(cornerRadius:9)).accessibilityLabel("Slide layout")
             }
             HStack{
-                Label(b.cueFirst ? "Click to cue" : "Click to show",systemImage:b.cueFirst ? "eye" : "play.circle").foregroundStyle(b.cueFirst ? amber : muted)
+                Label(b.cueFirst ? "Click to cue" : "Click to show live",systemImage:b.cueFirst ? "eye" : "play.circle").foregroundStyle(b.cueFirst ? amber : muted)
                 Spacer()
                 Toggle("Cue first",isOn:$b.cueFirst).toggleStyle(.switch).controlSize(.small).help("Check a slide before showing it with Space or Take")
             }.font(.system(size:13,weight:.medium))
+            if b.volunteer {
+                Text(b.cueFirst ? "Cue a slide, then press Space to take it. Esc clears all screens.":"Clicks go live. Enable Cue first for private preview. Esc clears all screens.")
+                    .font(.callout).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+            }
             ScrollViewReader{reader in
                 ScrollView{
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:15),count:columns),spacing:15){
@@ -281,7 +290,8 @@ struct ProgramRail:View{
             let compact=g.size.height<565
             VStack(alignment:.leading,spacing:compact ? 8 : 14){
                 HStack{
-                    Text("Program").font(.system(size:19,weight:.bold))
+                    Text("Program").font(.system(size:17,weight:.bold))
+                    SignalButton(b:b)
                     Spacer()
                     Button{b.showLayers=true}label:{Label(b.layers.summary,systemImage:"square.3.layers.3d").foregroundStyle(b.layers.summary=="Layers" ? lilac : amber).padding(.horizontal,9).frame(height:29).background(tile,in:Capsule())}.buttonStyle(.plain).popover(isPresented:$b.showLayers){LayerPanel(b:b)}
                 }
@@ -294,7 +304,7 @@ struct ProgramRail:View{
                     Text(b.routed(view).map{"\($0.deck.title)  ·  \($0.index+1)/\($0.deck.slides.count)"} ?? (b.program==nil ? "Screen clear" : "Hidden on this feed")).lineLimit(1).fontWeight(.medium)
                 }.foregroundStyle(muted)
                 HStack(spacing:8){
-                    Button{b.advance(-1)}label:{Image(systemName:"chevron.left").frame(width:40,height:compact ? 36 : 43).background(tile,in:RoundedRectangle(cornerRadius:11))}.accessibilityLabel("Previous program slide").help("Previous slide").disabled((b.currentIndex ?? 0)<1)
+                    Button{b.advance(-1)}label:{HStack(spacing:3){Image(systemName:"chevron.left");if b.cueFirst{Text("Live now").font(.caption.bold()).foregroundStyle(amber)}}.frame(width:b.cueFirst ? 83:40,height:compact ? 36 : 43).background(tile,in:RoundedRectangle(cornerRadius:11))}.accessibilityLabel("Previous program slide").help("Live now · Previous bypasses Cue first").accessibilityHint("Changes Program immediately").disabled((b.currentIndex ?? 0)<1)
                     Button{b.forward()}label:{
                         HStack{Image(systemName:"play.fill");Text(b.queued != nil ? "Take slide" : b.currentIndex==nil ? "Start" : "Next slide");Spacer();Image(systemName:"space").font(.body)}.font(.system(size:15,weight:.semibold)).padding(.horizontal,14).frame(height:compact ? 36 : 43).foregroundStyle(base).background(b.queued != nil ? amber : mint,in:RoundedRectangle(cornerRadius:11))
                     }.disabled(b.upcoming==nil)

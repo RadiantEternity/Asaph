@@ -181,6 +181,7 @@ extension Booth {
 }
 struct Checkup:View{
     @ObservedObject var b:Booth
+    @State var recovery=false
     @State var backups=Vault.saves
     @State var restoreURL:URL?
     @State var status=""
@@ -207,16 +208,19 @@ struct Checkup:View{
     }
     var body:some View{
         VStack(alignment:.leading,spacing:14){
-            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.4 ALPHA").captionStyle()}
+            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.5 ALPHA").captionStyle()}
             Toggle("Volunteer mode",isOn:$b.volunteer).toggleStyle(.switch).disabled(working || b.importing)
-            Text("Locks editing, media changes and playlist management. Live controls and Bible search stay available.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+            Text("Locks editing, routing and playlist management. Live controls and Bible search stay available.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
             Divider()
-            Text(b.library.name+"  •  "+String(b.library.order.count)+" items").font(.headline)
-            Label(b.locked || b.saveFailed ? "Library needs attention" : "Library available • "+String(b.library.decks.count)+" presentations",systemImage:b.locked || b.saveFailed ? "exclamationmark.triangle" : "checkmark.circle")
-            Label(missing.isEmpty ? "No missing files in this playlist" : "Missing media • "+missing.joined(separator:", "),systemImage:missing.isEmpty ? "checkmark.circle" : "exclamationmark.triangle").foregroundStyle(missing.isEmpty ? mint : .orange).lineLimit(3)
-            Label("\(NSScreen.screens.count) macOS display(s) • Blackmagic: \(b.tvMessage)",systemImage:"display.2").lineLimit(2)
-            Text("Confirm TV picture, lower thirds and audio at the booth before service.").foregroundStyle(muted)
-            Divider()
+            if !b.volunteer {
+                Picker("Booth check",selection:$recovery){
+                    Text("Service readiness").tag(false)
+                    Text("Library recovery").tag(true)
+                }.pickerStyle(.segmented).labelsHidden().disabled(working)
+            }
+            if !recovery || b.volunteer {
+                ReadinessPanel(b:b,bin:b.bin,missing:missing,refresh:refresh)
+            }else{
             HStack{
                 Text("Library recovery").font(.headline)
                 Spacer()
@@ -236,13 +240,17 @@ struct Checkup:View{
                 }
             }.frame(height:112)
             Text("Local snapshots cover presentations and playlists. Export with media also copies the Media folder. Restore requires clear screens, closed outputs and editing enabled.").font(.caption).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+            Text("Restore changes your library. File → Restore Saved State recalls your place. Outputs → Restore saved outputs reconnects screens.").fixedSize(horizontal:false,vertical:true)
+            Spacer()
+            }
             HStack{
                 if working{ProgressView().controlSize(.small)}
                 Text(status).lineLimit(2)
                 Spacer()
                 Button("Done"){b.showCheck=false}.keyboardShortcut(.cancelAction).disabled(working)
             }
-        }.padding(22).frame(width:595).onAppear{refresh()}
+        }.padding(22).frame(width:595,height:610).onAppear{refresh();recovery=b.locked || b.saveFailed}
+        .onChange(of:b.volunteer){recovery=false;status=""}
         .interactiveDismissDisabled(working)
         .alert("Restore this library?",isPresented:Binding(get:{restoreURL != nil},set:{if !$0{restoreURL=nil}}),presenting:restoreURL){url in
             Button("Cancel",role:.cancel){}

@@ -162,8 +162,8 @@ struct ServicePanel:View{
             }
             TextField("Countdown title",text:$title).textFieldStyle(.roundedBorder)
             HStack{
-                Button("Show countdown"){b.run(.countdown,seconds,title)}
-                Button("Start stage timer"){b.run(.speaker,seconds)}
+                Button("Live now · Countdown"){b.run(.countdown,seconds,title)}
+                Button("Live now · Stage timer"){b.run(.speaker,seconds)}
             }.disabled(!(1...86400).contains(seconds))
             Text("Countdown replaces program. Stage timer runs alongside manual slides. Only one timer or loop runs at a time.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
             Divider()
@@ -172,7 +172,7 @@ struct ServicePanel:View{
             HStack{
                 Stepper("Every \(interval) seconds",value:$interval,in:2...120)
                 Spacer()
-                Button("Show loop"){b.run(.announcements,interval)}.disabled(b.deck.slides.count<2)
+                Button("Live now · Loop"){b.run(.announcements,interval)}.disabled(b.deck.slides.count<2)
             }
             Divider()
             MusicControls(sound:b.sound)

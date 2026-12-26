@@ -129,10 +129,10 @@ struct ScripturePanel:View{
                 Spacer()
                 if let d=prepared {
                     if b.volunteer{
-                        Tool("Show passage","play.fill"){b.temporary=d;b.selected=d.id;b.take(0);b.bibleOpen=false}
+                        Tool("Live now · Show passage","play.fill"){b.temporary=d;b.selected=d.id;b.take(0);b.bibleOpen=false}
                     }else{
                     Tool("Add to playlist","plus",true){b.insertReading(d,show:false)}
-                    Tool("Add & show first slide","play.fill"){b.insertReading(d,show:true)}
+                    Tool("Live now · Add & show first slide","play.fill"){b.insertReading(d,show:true)}
                     }
                 }
             }

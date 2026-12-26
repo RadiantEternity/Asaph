@@ -108,6 +108,7 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
     @Published var windows=[CGDirectDisplayID:(feed:Feed,window:NSWindow)]()
     @Published var result=""
     @Published var checking=false
+    var outputsAfterCheck=false
     @Published var showCheck=false
     @Published var temporary:Deck?
     @Published var volunteer=false{didSet{if !volunteer{temporary=nil;syncSelection()}}}
@@ -403,7 +404,9 @@ struct Console:View{
             DeskFooter(b:b)
         }.background(base).frame(minWidth:1090,minHeight:680)
         .sheet(isPresented:$b.about){AboutAsaph()}
-        .sheet(isPresented:$b.showCheck){Checkup(b:b)}
+        .sheet(isPresented:$b.showCheck,onDismiss:{
+            if b.outputsAfterCheck{b.outputsAfterCheck=false;b.outputs=true}
+        }){Checkup(b:b)}
         .sheet(item:$b.editing){d in Editor(b:b,d:d)}
         .sheet(isPresented:$b.outputs){Routing(b:b)}
         .sheet(item:$b.listAction){action in SetSheet(b:b,action:action)}
@@ -492,13 +495,15 @@ struct Routing:View{
     @ObservedObject var b:Booth
     @AppStorage("atemIP") var ip=""
     @State private var promptSave=false
+    @State private var reviewed:LaunchOutputs?
     @State private var initialRoutes:LaunchOutputs?
     private var shouldOfferSave:Bool {
         guard b.needsOutputSave,let current=b.currentOutputs else{return false}
         return initialRoutes?.matchesActive(current) != true
     }
     var body:some View{
-        if b.guidedSetup {SetupAssistant(b:b)}
+        if b.volunteer {VolunteerOutputs(b:b)}
+        else if b.guidedSetup {SetupAssistant(b:b)}
         else {manual}
     }
     private var manual:some View{
@@ -515,9 +520,9 @@ struct Routing:View{
             HStack{
                 Button("Setup Assistant"){b.openSetup()}.disabled(!b.setupReady)
                     .help("Clear Program and stop timers before starting setup.")
-                Button("Close all outputs"){b.closeAll()};Spacer();Tool("Done","checkmark",true){
+                Button("Close all outputs"){b.closeAll()}.disabled(b.volunteer).help("Switch away first. Closing can expose the desktop.");Spacer();Tool("Done","checkmark",true){
                     b.endOutputTest()
-                    if shouldOfferSave {promptSave=true} else {b.outputs=false}
+                    if shouldOfferSave {reviewed=b.currentOutputs;promptSave=true} else {b.outputs=false}
                 }.keyboardShortcut(.cancelAction).disabled(b.tvBusy)}
         }
         .onAppear{initialRoutes=b.currentOutputs}
@@ -526,11 +531,11 @@ struct Routing:View{
         .alert("Save these outputs for next time?",isPresented:$promptSave){
             Button("This session only"){b.outputs=false}
             Button(b.launchProfile==nil ? "Save for launch":"Replace saved outputs"){
-                if b.saveLaunchOutputs(){b.outputs=false}
+                if b.saveReviewed(reviewed){b.outputs=false}
             }
             Button("Cancel",role:.cancel){}
         } message:{
-            Text(b.launchProfile==nil ? "This session only leaves automatic startup off." : "Replacing saves only active routes and removes missing devices. This session only keeps your previous setup.")
+            Text(b.launchProfile==nil ? "This session only leaves automatic startup off." : b.outputChange+"\nThis session only keeps your previous setup.")
         }
         .padding(22).frame(width:586)
     }
@@ -547,7 +552,7 @@ struct Routing:View{
                 guard b.monitor==nil else{return}
                 b.beginSession()
                 b.monitor=NSEvent.addLocalMonitorForEvents(matching:.keyDown){e in
-                    if e.modifierFlags.contains([.command,.shift]),e.charactersIgnoringModifiers?.lowercased()=="k"{b.closeAll();return nil}
+                    if e.modifierFlags.contains([.command,.shift]),e.charactersIgnoringModifiers?.lowercased()=="k"{if !b.volunteer{b.closeAll()};return nil}
                     guard !b.about,!b.showCheck,!b.showService,!b.showLayers,!b.bibleOpen,b.listAction==nil,!b.outputs,!b.songs,b.editing==nil,b.error.isEmpty,NSApp.keyWindow?.attachedSheet==nil,!(NSApp.keyWindow?.firstResponder is NSTextView),e.modifierFlags.intersection([.command,.option,.control]).isEmpty else{return e}
                     switch e.keyCode{
                     case 124:if !e.isARepeat{b.browseCue(1)}

@@ -14,7 +14,7 @@ body:
     attributes:
       label: Asaph version and build
       description: Look under Asaph → About Asaph. If unknown, tell us where you got the app.
-      placeholder: "1.1.4 Alpha, build 118"
+      placeholder: "1.1.5 Alpha, build 119"
     validations:
       required: true
   - type: input

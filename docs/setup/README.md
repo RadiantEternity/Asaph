@@ -1,8 +1,12 @@
 # Set up three screens with Asaph
 
-For Asaph on macOS 14 or later. **Rehearse off air.** Back up your library and keep a fallback available. [Download Build 118](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.4-alpha.1) and confirm the build under **About Asaph**.
+For Asaph on macOS 14 or later. **Rehearse off air.** Back up your library and keep a fallback available. [Download Build 119](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.5-alpha.1) and confirm the build under **About Asaph**.
 
 This guide counts the booth console, the room TVs and the switcher input as **three destinations**. The console stays private. Expect **Outputs • 2** in Asaph. Several TVs sharing the same picture through a distribution system count as one feed.
+
+## Build 119 rehearsal
+
+Use **Check → Service readiness** before handing over to a volunteer. Open the **?** guide for troubleshooting. Existing videos show earlier labels. In Build 119, immediate actions are marked **Live now** and backup tools are under **Check → Library recovery**.
 
 ## Output Memory
 
@@ -13,7 +17,7 @@ This guide counts the booth console, the room TVs and the switcher input as **th
 
 ## First launch in 1.1.3 Alpha · Build 117
 
-Builds 117 and 118 include guided setup. Build 116 users can follow the wiring plans and manual controls below.
+Builds 117–119 include guided setup. Build 116 users can follow the wiring plans and manual controls below.
 
 Connect your hardware and set up extended displays before opening Asaph. New libraries open the assistant once. **Set up later** lets you rehearse privately. When upgrading or returning later, clear Program with Esc, stop any timer, leave Volunteer mode and open **Help → Output Setup Assistant** or **Outputs → Setup Assistant**. Opening the assistant does not take a slide.
 
@@ -32,7 +36,7 @@ Each MP4 uses on-screen instructions without audio. The assistant video shows Bu
 - [M4 mini or compatible MacBook Pro · 1 min 13 sec](02-native-displays.mp4)
 - [Test, save and rehearse · 1 min 14 sec](03-rehearsal.mp4)
 
-[Print the two-page booth guide](Asaph-Three-Screen-Setup.pdf) · [Read the full operator guide](https://github.com/RadiantEternity/Asaph/blob/v1.1.4-alpha.1/Start%20Here.md)
+[Print the two-page booth guide](Asaph-Three-Screen-Setup.pdf) · [Read the full operator guide](https://github.com/RadiantEternity/Asaph/blob/v1.1.5-alpha.1/Start%20Here.md)
 
 ## 1. Identify your Mac
 
@@ -81,7 +85,7 @@ Keep the lid open. Use the built-in screen for Console, HDMI for the switcher an
 3. Open Asaph on the main display. Press **Esc** to clear Program and stop playback. Open **Outputs**. Assign **Stream · Text + video** to the switcher. Assign **Audience** to the TVs, using **Blackmagic Video** for plan A or **Mac Displays** for B and C. To change the Monitor 3G rate, set it to **Off**, choose the rate in **Advanced**, then select Audience. Changes go live immediately.
 4. With Program clear and timers stopped, choose **Test all outputs**. Check the physical TVs and the correct switcher input for ten seconds of bars. Then choose **Save for launch → Done**. The Program preview tabs only change the console view.
 5. Select a lyric slide. If **Cue first** is on, press Space once to take it. Expect a full slide on the TVs and white words on black in the switcher preview. Set up a luma key on the switcher to overlay lyrics. Asaph does not start a broadcast.
-6. In **Media**, preview a clip privately. **Show** sends it to Audience and Stream. Bypass the switcher key and check full-color video in preview. Clips start muted and looping. Check sound separately. Switch to camera before taking lyrics and re-enabling the key.
+6. In **Media**, preview a clip privately. **Live now** sends it to Audience and Stream. Bypass the switcher key and check full-color video in preview. Clips start muted and looping. Check sound separately. Switch to camera before taking lyrics and re-enabling the key.
 7. Press **Esc** to clear. Reopen Asaph off air and confirm both routes. The last slide can be cued while Program remains clear. **Forget saved outputs** disables automatic startup. **Close all outputs** can expose your desktop.
 
 ## If a screen stays black

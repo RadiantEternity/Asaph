@@ -443,7 +443,7 @@ struct BinView:View{
                     Text(item.movie ? "Video • Muted loop" : "Still image").foregroundStyle(muted)
                     HStack{
                         Tool("Preview","eye"){preview=item}
-                        Tool("Show","play.fill",true){b.program=Cue(deck:item.deck,index:0)}
+                        Tool("Live now","play.fill",true){b.program=Cue(deck:item.deck,index:0)}
                     }
                     if !b.volunteer{Button("Add to playlist"){add(item)}
                     Button(item.movie ? "Set motion background" : "Set as background"){background(item)}.disabled(b.deck.asset != nil || b.deck.slides.first?.pageFile != nil).help("Apply to "+b.deck.title+" on the next slide take")}
@@ -451,7 +451,7 @@ struct BinView:View{
                     Text("Media controls").font(.headline)
                     Text("Select a thumbnail to preview or show it.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
                 }
-            }.frame(width:220,alignment:.leading).padding(.horizontal,15)
+            }.frame(width:240,alignment:.leading).padding(.horizontal,15)
         }.frame(height:183).background(surface).overlay(Rectangle().stroke(hovering ? mint : Color.clear,lineWidth:2))
         .dropDestination(for:URL.self){urls,_ in guard !b.volunteer else{return false};bin.load(urls);return true}isTargeted:{hovering=$0 && !b.volunteer}
         .onChange(of:bin.filter){_,_ in bin.selected=bin.visible.first?.id}
@@ -485,7 +485,7 @@ struct BinView:View{
     }
     @ViewBuilder func actions(_ item:MediaItem)->some View{
         Button("Preview"){preview=item}
-        if item.movie{Button("Show once with sound"){b.program=Cue(deck:item.deck,index:0);b.movies.repeating=false;b.movies.audible=true}}
+        if item.movie{Button("Live now · Play once with sound"){b.program=Cue(deck:item.deck,index:0);b.movies.repeating=false;b.movies.audible=true}}
         if !b.volunteer{
         Button("Add to playlist"){add(item)}
         Button("Set as background for "+b.deck.title){background(item)}.disabled(b.deck.asset != nil || b.deck.slides.first?.pageFile != nil)

@@ -261,6 +261,7 @@ private struct RouteRow:View {
 }
 private struct OutputMemory:View {
     @ObservedObject var b:Booth
+    @State private var reviewed:LaunchOutputs?
     @State private var replacing=false
     @State private var forgetting=false
 
@@ -268,12 +269,12 @@ private struct OutputMemory:View {
         VStack(alignment:.leading,spacing:6){
             HStack {
                 Button("Save for launch"){
-                    if b.launchProfile == nil {b.saveLaunchOutputs()} else {replacing=true}
+                    if b.launchProfile == nil {b.saveLaunchOutputs()} else {reviewed=b.currentOutputs;replacing=true}
                 }.disabled(!b.needsOutputSave)
                 .alert("Replace saved outputs?",isPresented:$replacing){
-                    Button("Replace",role:.destructive){b.saveLaunchOutputs()}
+                    Button("Replace",role:.destructive){_ = b.saveReviewed(reviewed)}
                     Button("Cancel",role:.cancel){}
-                } message:{Text("Only active routes will reopen. Missing devices will be removed from the saved setup.")}
+                } message:{Text(b.outputChange+"\nOnly active routes will reopen.")}
                 Button("Restore saved outputs"){b.retrySavedOutputs()}
                     .disabled(!b.canRetryOutputs)
                 Spacer()
@@ -284,7 +285,7 @@ private struct OutputMemory:View {
                         Button("Cancel",role:.cancel){}
                     } message:{Text("Active outputs stay on. Next time Asaph will start with outputs off.")}
             }
-            Text(b.outputMemoryHint).font(.caption).foregroundStyle(b.needsOutputSave ? Color.orange:muted)
+            Text(b.recoveryInstruction).font(.caption).foregroundStyle(b.needsOutputSave ? Color.orange:muted)
                 .fixedSize(horizontal:false,vertical:true)
             if let profile=b.launchProfile {
                 Text("Saved · "+profile.summary).font(.caption).lineLimit(2).help(profile.summary)
@@ -309,6 +310,7 @@ struct RoutePicker:View {
             }
             if !guided {
                 OutputMemory(b:b)
+                Text("Off air only · Assignments take effect immediately.").font(.caption.bold()).foregroundStyle(amber)
             }
             if !b.launchStatus.isEmpty {
                 Text(b.launchStatus).font(.caption).fixedSize(horizontal:false,vertical:true)
@@ -316,6 +318,13 @@ struct RoutePicker:View {
 
             ScrollView{
                 VStack(alignment:.leading,spacing:9){
+                    if !guided {
+                        DestinationList(b:b)
+                        if b.launchProfile != nil && b.needsOutputSave {
+                            Text(b.outputChange).font(.caption).foregroundStyle(amber).fixedSize(horizontal:false,vertical:true)
+                        }
+                        Text("Verify actual screens with labeled bars. If bars are missing, check input, cable and video mode.").font(.caption).foregroundStyle(muted)
+                    }
                     Text("MAC DISPLAYS").captionStyle()
                     ForEach(NSScreen.screens,id:\.outputID){screen in
                         RouteRow(key:screen.labelKey,name:screen.localizedName,detail:screen.routeName(b.connections)+b.windowStatus(screen),
@@ -356,14 +365,14 @@ struct RoutePicker:View {
                         }
                         if b.tvMessage != "Off" {Text(b.tvMessage).foregroundStyle(.orange)}
                     }
-                }.padding(.trailing,6).frame(maxWidth:.infinity,alignment:.leading)
+                }.disabled(b.volunteer).padding(.trailing,6).frame(maxWidth:.infinity,alignment:.leading)
             }.frame(minHeight:180,idealHeight:guided ? 300:250,maxHeight:guided ? 300:250)
             if !guided {
             Divider()
-            if !b.feeds.isEmpty {
+            if !b.feeds.isEmpty && !b.volunteer {
                 HStack {
                     Button(b.outputTest == nil ? "Test all outputs · 10s" : "Stop test"){
-                        if b.outputTest == nil {b.beginOutputTest()} else {b.endOutputTest()}
+                        if b.outputTest == nil {b.beginOutputTest(identify:true)} else {b.endOutputTest()}
                     }.disabled(b.outputTest == nil && !b.canTestOutputs)
                     Text(b.canTestOutputs || b.outputTest != nil ? "Off air only. Sends color bars to all active outputs." : "Clear Program and stop timers before testing.").font(.caption).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
                 }
@@ -372,6 +381,9 @@ struct RoutePicker:View {
             }
         }
         .onAppear{b.cancelLaunch();b.scanDisplays();b.scanPorts()}
+        .onChange(of:b.currentOutputs){
+            if let current=b.currentOutputs,b.launchProfile?.matchesActive(current)==true {b.launchStatus=""}
+        }
         .onDisappear{b.endOutputTest();b.releaseScan()}
         .onReceive(Timer.publish(every:6,on:.main,in:.default).autoconnect()){_ in
             if !b.tvOn && !b.tvBusy {b.scanPorts()}
@@ -387,11 +399,14 @@ extension Booth {
         view.autoresizingMask=[.width,.height]
         window.contentView=view
     }
+    func windowHealth(_ screen:NSScreen)->(visible:Bool,detail:String){
+        guard let w=windows[screen.outputID]?.window else{return (false,"Inactive")}
+        guard w.screen?.outputID==screen.outputID else{return (false,"Wrong screen")}
+        guard w.isVisible,let view=w.contentView,!view.bounds.isEmpty else{return (false,"Window hidden")}
+        return w.occlusionState.contains(.visible) ? (true,"Window visible") : (false,"Window covered")
+    }
     func windowStatus(_ screen:NSScreen)->String {
-        guard let w=windows[screen.outputID]?.window else{return ""}
-        guard w.screen?.outputID==screen.outputID else{return " · Wrong screen"}
-        guard w.isVisible,let view=w.contentView,!view.bounds.isEmpty else{return " · Window hidden"}
-        return w.occlusionState.contains(.visible) ? " · Window visible" : " · Window covered"
+        windows[screen.outputID]==nil ? "":" · "+windowHealth(screen).detail
     }
     var canTestOutputs:Bool {
         program == nil && mode == nil && !tvBusy && !feeds.isEmpty && outputTest == nil
@@ -524,25 +539,15 @@ extension Booth {
         return LaunchOutputs(screens:screens,video:video)
     }
     var needsOutputSave:Bool {
-        guard !locked,!feeds.isEmpty,outputTest==nil,let current=currentOutputs else{return false}
+        guard !locked,!volunteer,pendingVideo==nil,!feeds.isEmpty,outputTest==nil,let current=currentOutputs else{return false}
         return launchProfile?.matchesActive(current) != true
     }
     var canRetryOutputs:Bool {
         guard setupReady,pendingVideo==nil,let saved=launchProfile,let current=currentOutputs else{return false}
         return saved.includes(current) && !saved.matchesActive(current)
     }
-    var outputMemoryHint:String {
-        if tvBusy || pendingVideo != nil {return "Connecting outputs…"}
-        if outputTest != nil {return "Stop the test before saving or restoring."}
-        if currentOutputs==nil {return "Check display assignments before saving."}
-        if launchProfile==nil {return feeds.isEmpty ? "Changes go live immediately. Save to reopen outputs next time." : "Unsaved outputs · Choose Save for launch to reopen these routes."}
-        if !setupReady {return "Clear Program, stop timers and leave Volunteer mode to restore."}
-        if canRetryOutputs {return "Restore opens missing routes only. Stay off air while checking feeds."}
-        if needsOutputSave {return "Unsaved changes · Close all outputs before restoring a different setup."}
-        return "Active routes match the saved setup. Changes go live immediately."
-    }
     @discardableResult func saveLaunchOutputs(defaults:UserDefaults = .standard)->Bool{
-        guard !locked,!feeds.isEmpty,outputTest==nil,let profile=currentOutputs else{
+        guard !locked,!volunteer,pendingVideo==nil,!feeds.isEmpty,outputTest==nil,let profile=currentOutputs else{
             launchStatus="Check display assignments before saving.";return false
         }
         profile.store(defaults)
@@ -558,6 +563,7 @@ extension Booth {
         launchAttempt+=1;pendingVideo=nil
     }
     func forgetLaunchOutputs(defaults:UserDefaults = .standard){
+        guard !locked,!volunteer else{return}
         cancelLaunch()
         LaunchOutputs(screens:[],video:nil).store(defaults)
         launchProfile=nil;launchStatus=""

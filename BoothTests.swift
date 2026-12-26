@@ -116,18 +116,33 @@ import SwiftUI
         precondition(memory.needsOutputSave && memory.saveLaunchOutputs(defaults:prefs))
         let saved=LaunchOutputs(screens:[],video:pinned)
         precondition(LaunchOutputs.load(defaults:prefs)==saved && !memory.needsOutputSave)
+        memory.tvDestination="Monitor 3G"
+        precondition(memory.destinations.first?.attention==true)
+        memory.videoReceipt="Black accepted by driver"
+        precondition(memory.destinations.first?.attention==false)
+        let reviewed=memory.currentOutputs
         memory.tvFeed = .stage
+        precondition(!memory.saveReviewed(reviewed,defaults:prefs))
+        precondition(memory.outputChange.contains("Remove · Audience") && memory.outputChange.contains("Add · Stage"))
+        precondition(memory.recoveryInstruction.contains("conflict"))
+        memory.volunteer=true
+        memory.forgetLaunchOutputs(defaults:prefs)
+        precondition(memory.launchProfile==saved && !memory.saveLaunchOutputs(defaults:prefs))
+        memory.volunteer=false
         precondition(memory.needsOutputSave && !memory.canRetryOutputs)
         memory.retrySavedOutputs()
         precondition(memory.tvFeed == .stage && LaunchOutputs.load(defaults:prefs)==saved)
         memory.tvOn=false
         memory.activePort=nil
         precondition(memory.canRetryOutputs && !memory.needsOutputSave)
+        precondition(memory.destinations.first?.attention==true && memory.recoveryInstruction.contains("Reconnect"))
         memory.volunteer=true
+        precondition(memory.recoveryInstruction.contains("Volunteer"))
         precondition(!memory.canRetryOutputs)
         memory.volunteer=false
         memory.take(0)
         precondition(!memory.canRetryOutputs)
+        precondition(memory.recoveryInstruction.contains("Clear Program"))
         memory.clear()
         memory.forgetLaunchOutputs(defaults:prefs)
         precondition(!memory.canRetryOutputs && LaunchOutputs.load(defaults:prefs)==nil)
@@ -137,6 +152,18 @@ import SwiftUI
         precondition(both.matchesActive(.init(screens:both.screens.reversed(),video:pinned)))
         precondition(!both.includes(.init(screens:[stage,stage],video:nil)))
         precondition(!both.includes(.init(screens:[],video:video)))
+        precondition(both.difference(from:saved).removed.count==2)
+        precondition(both.difference(from:both).added.isEmpty)
+        precondition(both.comparison(to:saved).contains("Stage TV"))
+        memory.launchProfile=both
+        try snap(Checkup(b:memory),620,625,"Readiness119")
+        try snap(Routing(b:memory),590,655,"Route119")
+        memory.volunteer=true
+        try snap(Routing(b:memory),520,520,"VolunteerOutputs119")
+        memory.cueFirst=true
+        try snap(Console(b:memory),1090,680,"Volunteer119")
+        try snap(BoothHelp(b:memory),430,420,"Guide119",.light)
+        print("Driver status, stale review, output changes, recovery guidance and volunteer guards passed")
         print("Output save, partial restore, conflicts, reordering and forget passed")
         let desk=Booth()
         desk.pendingVideo=video

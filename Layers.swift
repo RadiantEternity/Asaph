@@ -49,12 +49,12 @@ struct LayerPanel:View{
             Picker("Slide transition",selection:$b.layers.fade){
                 Text("Cut").tag(0.0);Text("0.3 s").tag(0.3);Text("0.5 s").tag(0.5);Text("1 s").tag(1.0)
             }.pickerStyle(.segmented)
-            HStack{
+            if !b.volunteer {HStack{
                 TextField("Custom preset name",text:$name).textFieldStyle(.roundedBorder)
                 Button("Save"){
                     var looks=b.library.looks ?? [:];looks[name.clean]=b.layers;b.library.looks=looks;name=""
                 }.disabled(b.volunteer || name.clean.isEmpty || b.library.looks?[name.clean] != nil || Layers.presets[name.clean] != nil)
-            }
+            }}
             HStack{
                 Button("Show all layers"){b.layers=Layers()}
                 Spacer()

@@ -1,3 +1,16 @@
+# Asaph 1.1.5 Alpha · Build 119
+
+## Service readiness and live controls
+
+- **Check → Service readiness** shows playlist files, routing issues, hidden layers and timers. Confirm the actual picture, sound and backup in the room. The manual checklist resets when closed.
+- **Program** shows a status button for the selected feed. Click it for all destinations. **Check outputs** flags a problem even when another feed is selected. A visible Mac window or a driver receipt cannot verify a physical screen.
+- **Outputs** explains what blocks recovery. Reconnect devices off air, restore missing feeds and verify the labeled bars. Review the exact additions and removals before replacing saved routes. If a route changes during review, review it again.
+- **Live now** marks actions that bypass Cue first. The Previous arrow goes live immediately. Use the left arrow key in Cue first mode to cue privately.
+- **Volunteer mode** keeps presentation controls available and makes routing read-only. Exit it for setup, recovery or closing output windows. Clear all screens is still available.
+- **?** in the console opens the booth guide for presenting, black screens and recovery. **Check → Library recovery** holds snapshots, restore and export. Console checkpoints remain under File.
+
+Rehearse off air with a backup. Physical Blackmagic and Intel testing is outstanding.
+
 # Asaph 1.1.4 Alpha · Build 118
 
 ## Output Memory

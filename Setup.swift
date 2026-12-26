@@ -100,6 +100,7 @@ struct SetupAssistant:View {
     @State var step=0
     @State var layout:BoothLayout?
     @State private var tested=false
+    @State private var testedRoutes:LaunchOutputs?
     @State private var confirmed=false
     private var plan:BoothLayout {layout ?? .suggested(b.setupCapacity)}
     private var missing:String? {plan.remaining(b.setupFeeds)}
@@ -139,7 +140,7 @@ struct SetupAssistant:View {
                     }.buttonStyle(.borderedProminent).disabled(!b.setupReady || (step==1 && missing != nil))
                 }else{
                     Button("Save for launch & finish"){
-                        guard readyToSave,b.saveLaunchOutputs() else{return}
+                        guard readyToSave,b.saveReviewed(testedRoutes) else{return}
                         b.dismissSetup()
                     }.buttonStyle(.borderedProminent).disabled(!readyToSave)
                 }
@@ -149,9 +150,9 @@ struct SetupAssistant:View {
         .interactiveDismissDisabled()
         .onAppear{b.scanDisplays();b.scanPorts()}
         .onDisappear{b.endOutputTest();b.releaseScan()}
-        .onChange(of:b.setupFeeds){_,_ in tested=false;confirmed=false}
+        .onChange(of:b.currentOutputs){_,_ in tested=false;confirmed=false}
     }
-    private var readyToSave:Bool {tested && confirmed && missing==nil && b.setupReady}
+    private var readyToSave:Bool {tested && confirmed && testedRoutes != nil && testedRoutes==b.currentOutputs && missing==nil && b.setupReady}
     private var welcome:some View {
         VStack(alignment:.leading,spacing:13){
             Text("How many screens will you use?").font(.title.bold())
@@ -197,6 +198,7 @@ struct SetupAssistant:View {
                         }
                     }
                     if b.tvOn {summary(b.tvDestination,b.tvFeed)}
+                    if b.launchProfile != nil {Text(b.outputChange).font(.caption).foregroundStyle(amber).fixedSize(horizontal:false,vertical:true)}
                 }
             }.frame(height:156)
             if let missing {Text(missing).foregroundStyle(amber)}
@@ -204,7 +206,7 @@ struct SetupAssistant:View {
             if !b.tvOn && b.tvMessage != "Off" {Text(b.tvMessage).foregroundStyle(amber)}
             Button(b.outputTest==nil ? "Identify & test all outputs · 10s":"Stop test"){
                 if b.outputTest != nil {b.endOutputTest()}
-                else {b.beginOutputTest(identify:true);tested=b.outputTest != nil;confirmed=false}
+                else {b.beginOutputTest(identify:true);tested=b.outputTest != nil;testedRoutes=b.currentOutputs;confirmed=false}
             }.disabled(b.outputTest==nil && (!b.canTestOutputs || missing != nil))
             Toggle("I saw the correct label on each screen.",isOn:$confirmed).disabled(!tested)
             Text("Saving replaces the previous startup routes. Program starts clear.").foregroundStyle(muted)

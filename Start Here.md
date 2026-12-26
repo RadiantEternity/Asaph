@@ -1,4 +1,4 @@
-# Asaph 1.1.4 Alpha for Mac
+# Asaph 1.1.5 Alpha for Mac
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -14,6 +14,15 @@ A new library starts with sample content. Existing Asaph Community libraries reo
 
 Choose View → Appearance for Dark, Light or System. Changing the console appearance keeps your slides in their original colors. Choose Asaph → About Asaph for the version, website and license.
 
+## Service readiness and live controls
+
+- **Check → Service readiness** shows playlist files, routing issues, hidden layers and timers. Confirm the actual picture, sound and backup in the room. The manual checklist resets when closed.
+- **Program** shows a status button for the selected feed. Click it for all destinations. **Check outputs** flags a problem even when another feed is selected. A visible Mac window or a driver receipt cannot verify a physical screen.
+- **Outputs** explains what blocks recovery. Reconnect devices off air, restore missing feeds and verify the labeled bars. Review the exact additions and removals before replacing saved routes. If a route changes during review, review it again.
+- **Live now** marks actions that bypass Cue first. The Previous arrow goes live immediately. Use the left arrow key in Cue first mode to cue privately.
+- **Volunteer mode** keeps presentation controls available and makes routing read-only. Exit it for setup, recovery or closing output windows. Clear all screens is still available.
+- **?** in the console opens the booth guide for presenting, black screens and recovery. **Check → Library recovery** holds snapshots, restore and export. Console checkpoints remain under File.
+
 ## Output Memory
 
 - Open **Outputs** to see the saved destinations. Build 117 startup routes carry over.
@@ -21,7 +30,7 @@ Choose View → Appearance for Dark, Light or System. Changing the console appea
 - If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
 - **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
 
-## First launch · Build 118
+## First launch · Build 119
 
 Asaph starts **Output setup** for a fresh library. Choose **Set up later** for private rehearsal. Existing operators can press Esc to clear Program, leave Volunteer mode and open **Help → Output Setup Assistant**. Stay off air. Assignments take effect immediately. Check each name over the test bars, correct any swapped feeds, then confirm and save. Open **Help → Setup videos and guide** for offline training.
 
@@ -29,15 +38,15 @@ Asaph starts **Output setup** for a fresh library. Choose **Set up later** for p
 
 Choose Help → Asaph Features for the illustrated overview and feature list. The left pane selects a service item. The middle pane shows its slides. The right pane shows Program and what comes next. Switch between Audience, Stream and Stage to check each feed privately. Media opens the bottom drawer. The layout menu beside Edit switches between large slides, small slides and a text list.
 
-By default, clicking a slide puts it into Program. Turn on Cue first to preview a slide in amber before committing. Clicking a slide or using the arrow keys then changes the cue. Choose Take slide or press Space to send it. Without a pending cue, Space advances normally. A change of presentation cancels the cue. The Previous button changes Program directly. The cue setting applies to the slide wall. Media Show, Bible Add & show, countdowns and announcement loops still start immediately.
+By default, clicking a slide puts it into Program. Turn on Cue first to preview a slide in amber before committing. Clicking a slide or using the arrow keys then changes the cue. Choose Take slide or press Space to send it. Without a pending cue, Space advances normally. A change of presentation cancels the cue. The Previous button changes Program directly. The cue setting applies to the slide wall. Media Live now, Bible Add & show, countdowns and announcement loops still start immediately.
 
 ## Before your first service
 
 1. Quit older Asaph builds. Verify your version in About Asaph. Keep an independent copy of ~/Library/Application Support/Asaph Community before changing versions. Older versions may discard newer settings.
-2. Click Check → Export with media. Choose a folder outside Asaph’s data directory, ideally on another drive. This copies library.json, the media catalog, indexed media, linked assets and available posters. Unlisted files are skipped. Resolve missing media before exporting. It excludes previous snapshots, separate music tracks loaded in Service controls and Mac settings. Check for both `library.json` and the `Media` folder. On a fresh Mac, with Asaph closed, copy those two items into ~/Library/Application Support/Asaph Community. Save a separate backup of any existing destination library first.
+2. Click Check → Library recovery → Export with media. Choose a folder outside Asaph’s data directory, ideally on another drive. This copies library.json, the media catalog, indexed media, linked assets and available posters. Unlisted files are skipped. Resolve missing media before exporting. It excludes previous snapshots, separate music tracks loaded in Service controls and Mac settings. Check for both `library.json` and the `Media` folder. On a fresh Mac, with Asaph closed, copy those two items into ~/Library/Application Support/Asaph Community. Save a separate backup of any existing destination library first.
 3. Use Check to inspect the active playlist for missing files. It checks file availability, not cable connections, codecs or sound levels. Verify each output and clip in rehearsal. Enable Volunteer mode after setup to restrict library changes. This toggle prevents accidental edits and has no password. Bible → Show passage allows temporary slides without changing the service.
 4. For a guest presentation, export PowerPoint or Keynote to PDF, then use Import. Each page becomes a still slide. Import runs in the background and targets the playlist selected at the start. Use unlocked PDFs up to 128 MB and 150 pages, with at most 256 MB of converted images. Animations and embedded sound are omitted. Use a multi-page PDF for an announcement loop.
-5. Practice a countdown, loop, worship lyrics, Scripture, a PDF and a video. Right-click a standalone video in the bin and choose Show once with sound for immediate audio. Rehearse the music path, the emergency clear, and switching back to ProPresenter off air. Keep the booth Mac on power with sleep disabled for the service.
+5. Practice a countdown, loop, worship lyrics, Scripture, a PDF and a video. Right-click a standalone video in the bin and choose Live now · Play once with sound for immediate audio. Rehearse the music path, the emergency clear, and switching back to ProPresenter off air. Keep the booth Mac on power with sleep disabled for the service.
 
 ## Resume a service
 
@@ -45,15 +54,15 @@ The previous session reopens with a slide cued and Program clear. Review the sli
 
 ## Recovery
 
-Changes to the library save atomically. Asaph keeps up to 15 different rolling snapshots in ~/Library/Application Support/Asaph Community/Backups, captured on open and before an edit after a 15-minute interval. Check → Save snapshot creates an additional checkpoint when the saved contents have changed. Snapshots reference the local media files. They cannot recover deleted media. Use Export with media for an independent copy.
+Changes to the library save atomically. Asaph keeps up to 15 different rolling snapshots in ~/Library/Application Support/Asaph Community/Backups, captured on open and before an edit after a 15-minute interval. Check → Library recovery → Save snapshot creates an additional checkpoint when the saved contents have changed. Snapshots reference the local media files. They cannot recover deleted media. Use Export with media for an independent copy.
 
-If the library cannot be read, saving is blocked to preserve the original. Close external outputs, clear all screens, disable Volunteer mode, then use Check → Restore. The existing file is kept separately before replacement. Validate the result before using it live.
+If the library cannot be read, saving is blocked to preserve the original. Close external outputs, clear all screens, disable Volunteer mode, then use Check → Library recovery → Restore. The existing file is kept separately before replacement. Validate the result before using it live.
 
 ## Service controls
 
-In the top bar, open Service controls. Enter a duration in seconds. Show countdown replaces the program with a countdown on the main screens and blacks the lower thirds. It holds at zero until stopped or another slide is taken. Start stage timer shows the remaining time on stage while the operator advances slides normally.
+In the top bar, open Service controls. Enter a duration in seconds. Live now · Countdown replaces the program with a countdown on the main screens and blacks the lower thirds. It holds at zero until stopped or another slide is taken. Live now · Stage timer shows the remaining time on stage while the operator advances slides normally.
 
-For announcements, prepare one presentation with multiple slides, select it, set the interval, and press Show loop. It starts on slide one. A manual slide take cancels the automatic loop. Stop timer / loop holds the last announcement. Only one timed mode runs at once.
+For announcements, prepare one presentation with multiple slides, select it, set the interval, and press Live now · Loop. It starts on slide one. A manual slide take cancels the automatic loop. Stop timer / loop holds the last announcement. Only one timed mode runs at once.
 
 Load an MP3, WAV, AIFF or M4A track. Play, pause, seek, adjust level, stop or repeat independently of slides. Standalone videos start muted and looping. While one is playing, Service controls provides Clip sound, Loop and volume. Motion backgrounds stay muted. Test the Mac’s selected audio output before service. Asaph does not send embedded audio to the Monitor 3G. Escape or Clear all screens stops the timer, loop, video and music.
 
@@ -86,7 +95,7 @@ Choose Bible or press ⌘B. All 66 books of the World English Bible work offline
 - Search a chapter (Psalm 23), passage (John 3:16–18), abbreviated reference (1 Cor 13:4–7), or range across chapters (John 3:36–4:2).
 - Search keywords in any order, or type "good shepherd" with quotation marks for consecutive words. Click a match to select that verse. Broad searches display the first 150 matches.
 - Preview Audience and Stream separately. Arrows step through slides privately. References include the translation. Longer verses split across numbered slides. Missing verse text is flagged and skipped.
-- Add to playlist prepares the whole reference range or one keyword result without changing the current program. Add & show first slide immediately sends the first slide to enabled outputs. An identical item already in the service is selected again.
+- Add to playlist prepares the whole reference range or one keyword result without changing the current program. Live now · Add & show first slide immediately sends the first slide to enabled outputs. An identical item already in the service is selected again.
 - Once in the playlist, use the normal slide controls. To apply motion, select the Scripture presentation and set a background from Media. Verify projected text and references before use, especially after manual edits.
 
 The bundled texts are from eBible.org. See Scripture Sources.txt for the edition links and display formatting details.
@@ -98,7 +107,7 @@ Choose Theme beside Edit for visual theme swatches, media backgrounds and dimmin
 ## Looping backgrounds behind lyrics
 
 1. Quit the previous version of Asaph. Open this build, select a worship song, then open Media. Import the included Evening Tide.mp4 or your own clip.
-2. Select the video thumbnail and choose Set motion background. This saves the background to that presentation across all playlists. The current program stays unchanged until you take a slide. Show plays a standalone clip and replaces lyrics.
+2. Select the video thumbnail and choose Set motion background. This saves the background to that presentation across all playlists. The current program stays unchanged until you take a slide. Live now plays a standalone clip and replaces lyrics.
 3. Click the first lyric slide. Advance through the song. The muted video loops across slide changes. Pause freezes the video while you continue to advance lyrics. Resume starts it again. Clear stops the loop. Selecting a different background changes playback.
 4. Edit → Motion lets you adjust dimming from 0 to 90 percent. The initial value is 45 percent. Remove motion restores the previous photo or theme. Save and take a slide to see changes.
 5. The audience and Monitor 3G receive the video cropped to fill the screen with centered lyrics. The Stream lower third receives text over black. Stage retains its current and next display. Rehearse on the booth Mac with external outputs before use. Try 1080p H.264 at 30 fps for best results.
@@ -107,8 +116,8 @@ Choose Theme beside Edit for visual theme swatches, media backgrounds and dimmin
 
 Click Media or press ⌘⇧M to show or collapse the bottom bin. Drop files from Finder onto it or choose Import media. Asaph copies local JPG, PNG, TIFF, HEIC, MOV, MP4 and M4V files. Codec support depends on macOS. Try H.264 video if an import fails.
 
-- Select a thumbnail, then Preview to check it privately. Show immediately replaces the current program with that image or muted looping video. Use Pause or Resume under Program. Clear all screens stops playback. Taking a lyric slide replaces standalone playback.
-- Show sends standalone media to audience outputs and the Monitor 3G. Standalone videos also fill the Stream frame. Bypass the switcher luma key and take that input full screen for video. Video playback is capped at 30 frames per second. Test clips on your actual TVs before use. Standalone clip audio can be enabled in Service controls.
+- Select a thumbnail, then Preview to check it privately. Live now immediately replaces the current program with that image or muted looping video. Use Pause or Resume under Program. Clear all screens stops playback. Taking a lyric slide replaces standalone playback.
+- Live now sends standalone media to audience outputs and the Monitor 3G. Standalone videos also fill the Stream frame. Bypass the switcher luma key and take that input full screen for video. Video playback is capped at 30 frames per second. Test clips on your actual TVs before use. Standalone clip audio can be enabled in Service controls.
 - Add to playlist puts an item at the end of the current service. Set as background applies a still image to the currently selected presentation across playlists. Take a slide to show the result. Use Edit → Remove photo to revert to a theme.
 - Star favorites. Click + beside Media bin to make collections such as Sunday or Announcements. Import directly into a selected collection or right-click a thumbnail to change membership. Removing from the bin keeps the stored file so playlist entries continue to work.
 - Back up the entire ~/Library/Application Support/Asaph Community folder with Asaph closed. Include both library.json and Media when transferring to a fresh booth Mac. The application ZIP does not contain your personal media. If the destination has an existing library, back it up and import files through Asaph to avoid overwriting its data.

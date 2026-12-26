@@ -1,4 +1,4 @@
-# Asaph booth guide · Builds 116–118
+# Asaph booth guide · Build 119
 
 Quit other copies before opening Asaph. Back up your library and media first.
 
@@ -36,6 +36,15 @@ Check **Outputs** for two active feeds. Asaph checks the Mac display mode before
 **Save for launch** replaces any previous assignments with the active routes and records hardware identifiers when available. **Forget saved outputs** disables automatic startup. **Close all outputs** only affects the current session. After changing routes, choose **Done** and either save the new setup or select **This session only** to keep the previous startup routes. If a device is missing, avoid replacing the saved setup.
 
 **Restore saved outputs** retries missing feeds without interrupting matching routes. Stay off air, clear Program, stop timers and tests, and exit Volunteer mode. Reconnect devices and check their video modes. If current assignments conflict with the saved ones, use **Close all outputs** first. This stops all active feeds. If a device is still busy or ambiguous, check it manually. Verify each destination with color bars before service.
+
+## Service readiness and live controls
+
+- **Check → Service readiness** shows playlist files, routing issues, hidden layers and timers. Confirm the actual picture, sound and backup in the room. The manual checklist resets when closed.
+- **Program** shows a status button for the selected feed. Click it for all destinations. **Check outputs** flags a problem even when another feed is selected. A visible Mac window or a driver receipt cannot verify a physical screen.
+- **Outputs** explains what blocks recovery. Reconnect devices off air, restore missing feeds and verify the labeled bars. Review the exact additions and removals before replacing saved routes. If a route changes during review, review it again.
+- **Live now** marks actions that bypass Cue first. The Previous arrow goes live immediately. Use the left arrow key in Cue first mode to cue privately.
+- **Volunteer mode** keeps presentation controls available and makes routing read-only. Exit it for setup, recovery or closing output windows. Clear all screens is still available.
+- **?** in the console opens the booth guide for presenting, black screens and recovery. **Check → Library recovery** holds snapshots, restore and export. Console checkpoints remain under File.
 
 ## Recovering a service
 
