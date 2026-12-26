@@ -1,4 +1,4 @@
-# Asaph booth guide · Builds 116 and 117
+# Asaph booth guide · Builds 116–118
 
 Quit other copies before opening Asaph. Back up your library and media first.
 
@@ -20,7 +20,7 @@ Choose **Apply** to save the presentation across playlists. The current Program 
 
 ## Opening the console
 
-Connect both devices before opening Asaph. Standard builds start with Program clear and no routes until you save them. Choose **Outputs**, assign each screen and select **Save for launch**. If startup times out, check the devices and select the routes manually. Rehearse off air and confirm every feed before going live.
+Connect both devices before opening Asaph. Standard builds start with Program clear and no routes until you save them. Choose **Outputs**, assign each screen and select **Save for launch**. If startup times out, reconnect the devices and try **Restore saved outputs**. Rehearse off air and confirm every feed before going live.
 
 With Program clear and timers stopped, choose **Test all outputs**. Color bars go to every active output for 10 seconds. Check the actual screens and switcher input. A driver receipt only confirms the handoff to the driver.
 
@@ -33,7 +33,9 @@ This example uses the optional local preset for an M1 Mac mini.
 
 Check **Outputs** for two active feeds. Asaph checks the Mac display mode before opening the window. If macOS changes it, select BMD HDMI in System Settings → Displays, restore 1920 × 1080 at 30 Hz, then reopen the route. Changing this mode previously dropped the HDMI connection until the adapter was reconnected. The ATEM luma key remains on the other Mac.
 
-**Save for launch** replaces any previous assignments with the active routes and records hardware identifiers when available. **Forget saved outputs** disables automatic startup. **Close all outputs** only affects the current session. If a device is missing, busy or ambiguous, check Outputs and select it manually. Check Program before opening a route.
+**Save for launch** replaces any previous assignments with the active routes and records hardware identifiers when available. **Forget saved outputs** disables automatic startup. **Close all outputs** only affects the current session. After changing routes, choose **Done** and either save the new setup or select **This session only** to keep the previous startup routes. If a device is missing, avoid replacing the saved setup.
+
+**Restore saved outputs** retries missing feeds without interrupting matching routes. Stay off air, clear Program, stop timers and tests, and exit Volunteer mode. Reconnect devices and check their video modes. If current assignments conflict with the saved ones, use **Close all outputs** first. This stops all active feeds. If a device is still busy or ambiguous, check it manually. Verify each destination with color bars before service.
 
 ## Recovering a service
 

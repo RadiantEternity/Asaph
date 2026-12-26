@@ -106,6 +106,38 @@ import SwiftUI
         let pinned=LaunchOutputs.Video(model:port.model,id:19,feed:.audience,rate:3000)
         precondition(pinned.match([port,wrong])==port && pinned.match([wrong])==nil)
         precondition(preset.screens.first?.feed == .stream && preset.screens.first?.rate==3000)
+        let memory=Booth()
+        memory.launchProfile=nil
+        precondition(!memory.needsOutputSave && !memory.saveLaunchOutputs(defaults:prefs))
+        memory.tvOn=true
+        memory.activePort=port
+        memory.activeRate=3000
+        memory.tvFeed = .audience
+        precondition(memory.needsOutputSave && memory.saveLaunchOutputs(defaults:prefs))
+        let saved=LaunchOutputs(screens:[],video:pinned)
+        precondition(LaunchOutputs.load(defaults:prefs)==saved && !memory.needsOutputSave)
+        memory.tvFeed = .stage
+        precondition(memory.needsOutputSave && !memory.canRetryOutputs)
+        memory.retrySavedOutputs()
+        precondition(memory.tvFeed == .stage && LaunchOutputs.load(defaults:prefs)==saved)
+        memory.tvOn=false
+        memory.activePort=nil
+        precondition(memory.canRetryOutputs && !memory.needsOutputSave)
+        memory.volunteer=true
+        precondition(!memory.canRetryOutputs)
+        memory.volunteer=false
+        memory.take(0)
+        precondition(!memory.canRetryOutputs)
+        memory.clear()
+        memory.forgetLaunchOutputs(defaults:prefs)
+        precondition(!memory.canRetryOutputs && LaunchOutputs.load(defaults:prefs)==nil)
+        let stage=LaunchOutputs.Screen(key:"stage",name:"Stage TV",feed:.stage,width:1920,height:1080,rate:6000)
+        let both=LaunchOutputs(screens:preset.screens+[stage],video:pinned)
+        precondition(both.includes(saved) && !both.matchesActive(saved))
+        precondition(both.matchesActive(.init(screens:both.screens.reversed(),video:pinned)))
+        precondition(!both.includes(.init(screens:[stage,stage],video:nil)))
+        precondition(!both.includes(.init(screens:[],video:video)))
+        print("Output save, partial restore, conflicts, reordering and forget passed")
         let desk=Booth()
         desk.pendingVideo=video
         desk.take(0)

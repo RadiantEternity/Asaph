@@ -1,3 +1,14 @@
+# Asaph 1.1.4 Alpha · Build 118
+
+## Output Memory
+
+- Open **Outputs** to see the saved destinations. Build 117 startup routes carry over.
+- After changing active routes, choose **Done** to save them or select **This session only**. Replacing a setup saves only active devices.
+- If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
+- **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
+
+Back up your library, rehearse off air and keep a backup system ready. Physical Blackmagic and Intel testing is still needed.
+
 # Asaph 1.1.3 Alpha · Build 117
 
 - First-launch setup counts the console separately from connected destinations. Existing libraries retain their startup behavior.

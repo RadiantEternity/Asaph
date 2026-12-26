@@ -121,7 +121,7 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
     @Published var launchStatus=""
     var activePort:VideoPort?
     var activeRate=0
-    var pendingVideo:LaunchOutputs.Video?
+    @Published var pendingVideo:LaunchOutputs.Video?
     var launchAttempt=0
     var stateTimer:Timer?
     var lastDeskState:DeskState?
@@ -491,6 +491,12 @@ struct Songs:View{
 struct Routing:View{
     @ObservedObject var b:Booth
     @AppStorage("atemIP") var ip=""
+    @State private var promptSave=false
+    @State private var initialRoutes:LaunchOutputs?
+    private var shouldOfferSave:Bool {
+        guard b.needsOutputSave,let current=b.currentOutputs else{return false}
+        return initialRoutes?.matchesActive(current) != true
+    }
     var body:some View{
         if b.guidedSetup {SetupAssistant(b:b)}
         else {manual}
@@ -509,8 +515,24 @@ struct Routing:View{
             HStack{
                 Button("Setup Assistant"){b.openSetup()}.disabled(!b.setupReady)
                     .help("Clear Program and stop timers before starting setup.")
-                Button("Close all outputs"){b.closeAll()};Spacer();Tool("Done","checkmark",true){b.outputs=false}.keyboardShortcut(.cancelAction)}
-        }.padding(22).frame(width:586)
+                Button("Close all outputs"){b.closeAll()};Spacer();Tool("Done","checkmark",true){
+                    b.endOutputTest()
+                    if shouldOfferSave {promptSave=true} else {b.outputs=false}
+                }.keyboardShortcut(.cancelAction).disabled(b.tvBusy)}
+        }
+        .onAppear{initialRoutes=b.currentOutputs}
+        .onChange(of:b.launchProfile){initialRoutes=b.currentOutputs}
+        .interactiveDismissDisabled(shouldOfferSave || b.tvBusy)
+        .alert("Save these outputs for next time?",isPresented:$promptSave){
+            Button("This session only"){b.outputs=false}
+            Button(b.launchProfile==nil ? "Save for launch":"Replace saved outputs"){
+                if b.saveLaunchOutputs(){b.outputs=false}
+            }
+            Button("Cancel",role:.cancel){}
+        } message:{
+            Text(b.launchProfile==nil ? "This session only leaves automatic startup off." : "Replacing saves only active routes and removes missing devices. This session only keeps your previous setup.")
+        }
+        .padding(22).frame(width:586)
     }
 }
 #if !ASAPH_TESTS

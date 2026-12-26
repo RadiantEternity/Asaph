@@ -259,6 +259,40 @@ private struct RouteRow:View {
         }.padding(12).background(tile,in:RoundedRectangle(cornerRadius:10))
     }
 }
+private struct OutputMemory:View {
+    @ObservedObject var b:Booth
+    @State private var replacing=false
+    @State private var forgetting=false
+
+    var body:some View {
+        VStack(alignment:.leading,spacing:6){
+            HStack {
+                Button("Save for launch"){
+                    if b.launchProfile == nil {b.saveLaunchOutputs()} else {replacing=true}
+                }.disabled(!b.needsOutputSave)
+                .alert("Replace saved outputs?",isPresented:$replacing){
+                    Button("Replace",role:.destructive){b.saveLaunchOutputs()}
+                    Button("Cancel",role:.cancel){}
+                } message:{Text("Only active routes will reopen. Missing devices will be removed from the saved setup.")}
+                Button("Restore saved outputs"){b.retrySavedOutputs()}
+                    .disabled(!b.canRetryOutputs)
+                Spacer()
+                Button("Forget saved outputs"){forgetting=true}
+                    .disabled(b.launchProfile==nil || b.tvBusy || b.locked)
+                    .alert("Forget saved outputs?",isPresented:$forgetting){
+                        Button("Forget",role:.destructive){b.forgetLaunchOutputs()}
+                        Button("Cancel",role:.cancel){}
+                    } message:{Text("Active outputs stay on. Next time Asaph will start with outputs off.")}
+            }
+            Text(b.outputMemoryHint).font(.caption).foregroundStyle(b.needsOutputSave ? Color.orange:muted)
+                .fixedSize(horizontal:false,vertical:true)
+            if let profile=b.launchProfile {
+                Text("Saved · "+profile.summary).font(.caption).lineLimit(2).help(profile.summary)
+            }
+        }
+    }
+}
+
 struct RoutePicker:View {
     @ObservedObject var b:Booth
     var guided=false
@@ -273,14 +307,8 @@ struct RoutePicker:View {
                 if b.scanning && b.devices.isEmpty {ProgressView().controlSize(.small)}
                 Button("Refresh"){b.scanDisplays();b.scanPorts()}.disabled(b.scanning)
             }
-            if !guided { HStack {
-                Button("Save for launch"){b.saveLaunchOutputs()}
-                    .disabled(b.feeds.isEmpty || b.tvBusy || b.outputTest != nil)
-                Button("Forget saved outputs"){b.forgetLaunchOutputs()}
-                    .disabled(b.launchProfile==nil)
-                Spacer()
-                Text("Changes go live immediately.").font(.caption).foregroundStyle(muted)
-            }
+            if !guided {
+                OutputMemory(b:b)
             }
             if !b.launchStatus.isEmpty {
                 Text(b.launchStatus).font(.caption).fixedSize(horizontal:false,vertical:true)
@@ -329,7 +357,7 @@ struct RoutePicker:View {
                         if b.tvMessage != "Off" {Text(b.tvMessage).foregroundStyle(.orange)}
                     }
                 }.padding(.trailing,6).frame(maxWidth:.infinity,alignment:.leading)
-            }.frame(height:300)
+            }.frame(minHeight:180,idealHeight:guided ? 300:250,maxHeight:guided ? 300:250)
             if !guided {
             Divider()
             if !b.feeds.isEmpty {
@@ -430,6 +458,31 @@ struct LaunchOutputs:Codable,Equatable {
     }
     var screens:[Screen]
     var video:Video?
+    var summary:String {
+        var lines=screens.map{$0.feed.displayName+" → "+$0.name}
+        if let video {lines.append(video.feed.displayName+" → "+video.model+" ("+VideoPort.hz(video.rate)+")")}
+        return lines.joined(separator:"  ·  ")
+    }
+    // A partial restore must never replace an active route or depend on enumeration order.
+    func includes(_ current:Self)->Bool {
+        if let v=current.video {
+            guard let video,video.model==v.model,video.rate==v.rate,video.feed==v.feed,
+                  video.id==0 || video.id==v.id else{return false}
+        }
+        var remaining=screens
+        for screen in current.screens {
+            guard let index=remaining.firstIndex(where:{
+                ($0.key.isEmpty || $0.key==screen.key) && $0.name==screen.name &&
+                $0.feed==screen.feed && $0.width==screen.width && $0.height==screen.height &&
+                ($0.rate==0 || $0.rate==screen.rate)
+            }) else{return false}
+            remaining.remove(at:index)
+        }
+        return true
+    }
+    func matchesActive(_ current:Self)->Bool {
+        screens.count==current.screens.count && (video==nil)==(current.video==nil) && includes(current)
+    }
     static let booth=Self(screens:[Screen(key:"",name:"BMD HDMI",feed:.stream,width:1920,height:1080,rate:3000)],
                           video:Video(model:"UltraStudio Monitor 3G",id:0,feed:.audience,rate:3000))
     static let key="launchOutputs.v1"
@@ -456,7 +509,7 @@ extension VideoPort {
     }
 }
 extension Booth {
-    @discardableResult func saveLaunchOutputs()->Bool{
+    var currentOutputs:LaunchOutputs? {
         var screens=[LaunchOutputs.Screen]()
         for screen in NSScreen.screens {
             guard let feed=windows[screen.outputID]?.feed,canRoute(screen),
@@ -464,24 +517,50 @@ extension Booth {
             screens.append(.init(key:screen.labelKey,name:screen.localizedName,feed:feed,
                                  width:mode.pixelWidth,height:mode.pixelHeight,rate:Int((mode.refreshRate*100).rounded())))
         }
-        guard screens.count==windows.count,!tvBusy,!feeds.isEmpty,outputTest==nil,!tvOn || activePort != nil else{
-            launchStatus="Check display assignments before saving.";return false
-        }
+        guard screens.count==windows.count,!tvBusy,!tvOn || activePort != nil else{return nil}
         let video:LaunchOutputs.Video? = tvOn ? activePort.map{
             .init(model:$0.model,id:$0.hardwareID,feed:tvFeed,rate:activeRate)
         } : nil
-        let profile=LaunchOutputs(screens:screens,video:video)
-        profile.store();launchProfile=profile
-        launchStatus="Saved for launch. Program will start clear."
+        return LaunchOutputs(screens:screens,video:video)
+    }
+    var needsOutputSave:Bool {
+        guard !locked,!feeds.isEmpty,outputTest==nil,let current=currentOutputs else{return false}
+        return launchProfile?.matchesActive(current) != true
+    }
+    var canRetryOutputs:Bool {
+        guard setupReady,pendingVideo==nil,let saved=launchProfile,let current=currentOutputs else{return false}
+        return saved.includes(current) && !saved.matchesActive(current)
+    }
+    var outputMemoryHint:String {
+        if tvBusy || pendingVideo != nil {return "Connecting outputs…"}
+        if outputTest != nil {return "Stop the test before saving or restoring."}
+        if currentOutputs==nil {return "Check display assignments before saving."}
+        if launchProfile==nil {return feeds.isEmpty ? "Changes go live immediately. Save to reopen outputs next time." : "Unsaved outputs · Choose Save for launch to reopen these routes."}
+        if !setupReady {return "Clear Program, stop timers and leave Volunteer mode to restore."}
+        if canRetryOutputs {return "Restore opens missing routes only. Stay off air while checking feeds."}
+        if needsOutputSave {return "Unsaved changes · Close all outputs before restoring a different setup."}
+        return "Active routes match the saved setup. Changes go live immediately."
+    }
+    @discardableResult func saveLaunchOutputs(defaults:UserDefaults = .standard)->Bool{
+        guard !locked,!feeds.isEmpty,outputTest==nil,let profile=currentOutputs else{
+            launchStatus="Check display assignments before saving.";return false
+        }
+        profile.store(defaults)
+        guard LaunchOutputs.load(defaults:defaults)==profile else{
+            launchStatus="Check settings. Outputs could not be saved.";return false
+        }
+        cancelLaunch()
+        launchProfile=profile
+        launchStatus=""
         return true
     }
     func cancelLaunch(){
         launchAttempt+=1;pendingVideo=nil
     }
-    func forgetLaunchOutputs(){
+    func forgetLaunchOutputs(defaults:UserDefaults = .standard){
         cancelLaunch()
-        LaunchOutputs(screens:[],video:nil).store()
-        launchProfile=nil;launchStatus="Automatic output startup is off."
+        LaunchOutputs(screens:[],video:nil).store(defaults)
+        launchProfile=nil;launchStatus=""
     }
     func scheduleLaunchOutputs(){
         cancelLaunch()
@@ -502,16 +581,28 @@ extension Booth {
             }else{launchStatus="Check the console display before opening outputs."}
             return
         }
+        applySavedOutputs(preset)
+    }
+    func retrySavedOutputs(){
+        guard canRetryOutputs,let preset=launchProfile else{return}
+        cancelLaunch()
+        applySavedOutputs(preset)
+    }
+    private func applySavedOutputs(_ preset:LaunchOutputs){
         launchStatus=""
         for spec in preset.screens {
             let matches=NSScreen.screens.filter{spec.matches($0)}
-            guard matches.count==1,let screen=matches.first,canRoute(screen),windows[screen.outputID]==nil else{
+            guard matches.count==1,let screen=matches.first,canRoute(screen) else{
                 launchStatus+="Check \(spec.name) in Displays (\(spec.width)×\(spec.height), \(VideoPort.hz(spec.rate))). "
+                continue
+            }
+            if let active=windows[screen.outputID] {
+                if active.feed != spec.feed {launchStatus+="Check "+spec.name+". "}
                 continue
             }
             route(spec.feed,to:screen)
         }
-        if let video=preset.video {
+        if let video=preset.video,!tvOn {
             pendingVideo=video
             scanPorts()
         }else{finishLaunch()}
@@ -530,8 +621,8 @@ extension Booth {
         if !outputs{releaseScan()}
     }
     func finishLaunch(){
-        guard let profile=launchProfile,launchStatus.isEmpty,
-              windows.count==profile.screens.count,tvOn==(profile.video != nil) else{return}
-        launchStatus="Saved outputs restored."
+        guard let profile=launchProfile,launchStatus.isEmpty else{return}
+        if let current=currentOutputs,profile.matchesActive(current){return}
+        launchStatus="Check outputs. Some saved routes could not reopen."
     }
 }

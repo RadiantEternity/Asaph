@@ -1,4 +1,4 @@
-# Asaph 1.1.3 Alpha for Mac
+# Asaph 1.1.4 Alpha for Mac
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -14,7 +14,14 @@ A new library starts with sample content. Existing Asaph Community libraries reo
 
 Choose View → Appearance for Dark, Light or System. Changing the console appearance keeps your slides in their original colors. Choose Asaph → About Asaph for the version, website and license.
 
-## First launch · Build 117
+## Output Memory
+
+- Open **Outputs** to see the saved destinations. Build 117 startup routes carry over.
+- After changing active routes, choose **Done** to save them or select **This session only**. Replacing a setup saves only active devices.
+- If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
+- **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
+
+## First launch · Build 118
 
 Asaph starts **Output setup** for a fresh library. Choose **Set up later** for private rehearsal. Existing operators can press Esc to clear Program, leave Volunteer mode and open **Help → Output Setup Assistant**. Stay off air. Assignments take effect immediately. Check each name over the test bars, correct any swapped feeds, then confirm and save. Open **Help → Setup videos and guide** for offline training.
 
