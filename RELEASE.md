@@ -1,3 +1,15 @@
+# Asaph 1.1.6 Alpha · Build 120
+
+## Move to another Mac
+
+1. On the original Mac, choose **File → Transfer Library → Export library and media**. Build 119 users can use **Check → Library recovery → Export with media**. Resolve missing files first.
+2. Copy the entire dated folder to the new Mac. Wait for cloud downloads to finish. Keep the folder private because it may contain licensed material. Leave enough space for incoming media and a backup of the destination.
+3. On the destination running Build 120, go off air. Clear Program, stop audio and timers, close outputs and leave Volunteer mode. Choose **File → Transfer Library → Import library** and select the folder itself. You can also open **Check → Transfer library**.
+4. Review the counts and service name. **Back up and replace** saves a copy of this Mac’s existing library and replaces its presentations, playlists, looks and media catalog. The two libraries stay separate. Keep Asaph open until it reports success. To undo, choose **Show previous libraries** and import the appropriate dated folder.
+5. Review **Check → Service readiness**, verify the service order and play a sample clip. Assign displays on this Mac, test each actual screen and confirm audio before going live.
+
+New folders include checksums for the saved library, catalog, referenced files and posters. Older exports lack these checksums. Use trusted folders only. An unreadable library, missing media or a failed backup can block replacement. Repair the local library first. Original XML Bibles, separate service music, console checkpoints, prior snapshots and Mac settings including output routes stay on the original Mac. Bring the original XML and music files separately. Saved Scripture slides travel with the service.
+
 # Asaph 1.1.5 Alpha · Build 119
 
 ## Service readiness and live controls

@@ -1,4 +1,4 @@
-# Asaph booth guide · Build 119
+# Asaph booth guide · Build 120
 
 Quit other copies before opening Asaph. Back up your library and media first.
 

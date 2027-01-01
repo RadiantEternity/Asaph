@@ -27,7 +27,7 @@ enum LocalStore {
         do{return try Data(contentsOf:url)}
         catch CocoaError.fileReadNoSuchFile{return nil}
     }
-    static func commit(_ data:Data,to url:URL,revision:inout Data?)throws {
+    static func withRevision(_ url:URL,_ revision:Data?,_ action:()throws->Void)throws {
         guard directory(Vault.home),directory(url.deletingLastPathComponent()) else{throw ImportError.unreadable}
         let fd=open(url.path+".lock",O_CREAT | O_RDWR | O_NOFOLLOW,0o600)
         guard fd >= 0 else{throw PassageError("Cannot open the save lock.")}
@@ -35,7 +35,10 @@ enum LocalStore {
         guard flock(fd,LOCK_EX | LOCK_NB)==0, try read(url)==revision else{
             throw PassageError("Another session changed this file or is saving. Your changes are unsaved. Keep a separate copy of your edits and reopen Asaph.")
         }
-        try data.write(to:url,options:.atomic)
+        try action()
+    }
+    static func commit(_ data:Data,to url:URL,revision:inout Data?)throws {
+        try withRevision(url,revision){try data.write(to:url,options:.atomic)}
         revision=data
     }
 }
@@ -83,19 +86,16 @@ enum Vault{
         try data.write(to:root.appendingPathComponent(dated("Library")+".json"),options:.atomic)
         for old in saves.dropFirst(15){try? fm.removeItem(at:old)}
     }
-    static func export(_ directory:URL)throws->URL{
+    static func export(_ directory:URL,internalBackup:Bool=false)throws->URL{
         let folder=directory.resolvingSymlinksInPath()
         let base=home.resolvingSymlinksInPath().path
-        guard folder.path != base,!folder.path.hasPrefix(base+"/") else{throw PassageError("Choose a folder outside Asaph’s data directory.")}
+        guard internalBackup ? folder.path==base+"/Transfers" : (folder.path != base && !folder.path.hasPrefix(base+"/")) else{throw PassageError("Choose a folder outside Asaph’s data directory.")}
         guard let data=try LocalStore.read(Booth.file) else{throw ImportError.unreadable}
         let library=try Library.validated(data)
         let rawCatalog=try LocalStore.read(MediaBin.index)
         let catalog=try rawCatalog.map{try JSONDecoder().decode(Catalog.self,from:$0)} ?? Catalog()
         try MediaBin.check(catalog)
-        var names=Set(catalog.items.map(\.file))
-        for d in library.decks {
-            names.formUnion(([d.asset,d.motion]+d.slides.map(\.pageFile)).compactMap{$0})
-        }
+        let names=LibraryTransfer.names(library,catalog)
         let dest=folder.appendingPathComponent(dated("Asaph backup"),isDirectory:true)
         try fm.createDirectory(at:dest,withIntermediateDirectories:false)
         var finished=false
@@ -118,6 +118,7 @@ enum Vault{
         }
         try rawCatalog?.write(to:media.appendingPathComponent("catalog.json"),options:.atomic)
         try data.write(to:dest.appendingPathComponent("library.json"),options:.atomic)
+        try LibraryTransfer.seal(dest)
         finished=true
         return dest
     }
@@ -181,7 +182,10 @@ extension Booth {
 }
 struct Checkup:View{
     @ObservedObject var b:Booth
-    @State var recovery=false
+    enum Section {case readiness,recovery,transfer}
+    @State var section=Section.readiness
+    @State private var incoming:LibraryTransfer?
+    @State private var showBackups=false
     @State var backups=Vault.saves
     @State var restoreURL:URL?
     @State var status=""
@@ -192,6 +196,40 @@ struct Checkup:View{
         backups=Vault.saves
         manual=((try? FileManager.default.contentsOfDirectory(at:Vault.root,includingPropertiesForKeys:nil)) ?? []).filter{$0.lastPathComponent.hasPrefix("Before restore")}.sorted{$0.lastPathComponent>$1.lastPathComponent}
         missing=Vault.missing(b.library.service)
+    }
+    func selectTransfer(){
+        guard b.canTransfer,!working else{return}
+        let panel=NSOpenPanel()
+        panel.canChooseDirectories=true;panel.canChooseFiles=false
+        panel.message="Choose the entire Asaph backup folder containing library.json and Media."
+        panel.prompt="Review transfer"
+        guard panel.runModal() == .OK,let dir=panel.url,b.canTransfer else{return}
+        working=true;status="Checking the library and media files…"
+        DispatchQueue.global(qos:.utility).async{
+            let result=Result{try LibraryTransfer.inspect(dir)}
+            DispatchQueue.main.async{
+                working=false;status=""
+                do{incoming=try result.get()}catch{status="Cannot import. "+error.localizedDescription}
+            }
+        }
+    }
+    func install(_ transfer:LibraryTransfer){
+        guard b.canTransfer,!working else{status="Clear Program and close outputs before importing.";return}
+        b.cancelLaunch()
+        let revision=b.fileRevision,catalog=b.bin.revision
+        working=true;status="Backing up this Mac and importing media. Keep Asaph open."
+        DispatchQueue.global(qos:.utility).async{
+            let result=Result{try transfer.install(libraryRevision:revision,catalogRevision:catalog)}
+            DispatchQueue.main.async{
+                working=false
+                do{
+                    let installed=try result.get()
+                    b.finishTransfer(installed)
+                    refresh();showBackups=true
+                    status="Imported “"+b.library.name+"”. Check files and outputs before presenting."
+                }catch{status="Import stopped. "+error.localizedDescription}
+            }
+        }
     }
     func export(){
         let p=NSOpenPanel();p.canChooseDirectories=true;p.canChooseFiles=false;p.canCreateDirectories=true
@@ -206,21 +244,60 @@ struct Checkup:View{
             }
         }
     }
+    private var transferPanel:some View {
+        ScrollView{
+            VStack(alignment:.leading,spacing:10){
+                Text("Move your library to another Mac").font(.title2.bold())
+                Text("Includes playlists, presentations, PDF slides, themes and media.").foregroundStyle(muted)
+                GroupBox {
+                    VStack(alignment:.leading,spacing:8){
+                        Label("1   On the original Mac",systemImage:"square.and.arrow.up").font(.headline)
+                        Text("Copy the whole dated folder to the new Mac. Keep it private.")
+                        Button("Export library and media…"){export()}.disabled(working || b.importing || b.bin.busy || b.locked || b.saveFailed || b.bin.locked)
+                    }.padding(6).frame(maxWidth:.infinity,alignment:.leading)
+                }
+                GroupBox {
+                    VStack(alignment:.leading,spacing:8){
+                        Label("2   On the new Mac",systemImage:"square.and.arrow.down").font(.headline)
+                        Text("Review a folder before replacing this library. Asaph saves a separate backup of this Mac first.")
+                        HStack{
+                            Button("Import library…"){selectTransfer()}.disabled(working || !b.canTransfer)
+                                .alert("Replace this Mac’s library?",isPresented:Binding(get:{incoming != nil},set:{if !$0{incoming=nil}}),presenting:incoming){transfer in
+                                    Button("Cancel",role:.cancel){}
+                                    Button("Back up and replace",role:.destructive){install(transfer)}
+                                }message:{transfer in
+                                    Text(transfer.folder.lastPathComponent+"\n"+transfer.summary+"\n"+(transfer.verified ? "Checksums verified.":"Older export without checksums. Use only a trusted copy.")+"\n\nThis replaces "+String(b.library.lists.count)+" playlists, "+String(b.library.decks.count)+" presentations and the media bin on this Mac. You can reimport the automatic backup. Output routes stay on this Mac.")
+                                }
+                            if showBackups {
+                                Button("Show previous libraries"){NSWorkspace.shared.open(LibraryTransfer.backups)}.disabled(working)
+                            }
+                        }
+                        if !b.canTransfer {
+                            Text(b.locked || b.saveFailed || b.bin.locked ? "Resolve library or catalog errors first.":"Clear Program, stop audio and timers, close outputs and wait for imports.").foregroundStyle(amber)
+                        }
+                    }.padding(6).frame(maxWidth:.infinity,alignment:.leading)
+                }
+                Text("Set up outputs again. Bring XML Bibles and music separately. Mac settings and backup history stay on the original Mac.").font(.callout).foregroundStyle(muted)
+            }.fixedSize(horizontal:false,vertical:true).frame(maxWidth:.infinity,alignment:.leading).padding(.trailing,6)
+        }.onAppear{showBackups=Vault.fm.fileExists(atPath:LibraryTransfer.backups.path)}
+    }
     var body:some View{
         VStack(alignment:.leading,spacing:14){
-            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.5 ALPHA").captionStyle()}
+            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.6 ALPHA").captionStyle()}
             Toggle("Volunteer mode",isOn:$b.volunteer).toggleStyle(.switch).disabled(working || b.importing)
             Text("Locks editing, routing and playlist management. Live controls and Bible search stay available.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
             Divider()
             if !b.volunteer {
-                Picker("Booth check",selection:$recovery){
-                    Text("Service readiness").tag(false)
-                    Text("Library recovery").tag(true)
+                Picker("Booth check",selection:$section){
+                    Text("Service readiness").tag(Section.readiness)
+                    Text("Library recovery").tag(Section.recovery)
+                    Text("Transfer library").tag(Section.transfer)
                 }.pickerStyle(.segmented).labelsHidden().disabled(working)
             }
-            if !recovery || b.volunteer {
+            if section == .readiness || b.volunteer {
                 ReadinessPanel(b:b,bin:b.bin,missing:missing,refresh:refresh)
-            }else{
+            }else if section == .transfer {transferPanel}
+            else{
             HStack{
                 Text("Library recovery").font(.headline)
                 Spacer()
@@ -245,12 +322,12 @@ struct Checkup:View{
             }
             HStack{
                 if working{ProgressView().controlSize(.small)}
-                Text(status).lineLimit(2)
+                Text(status).lineLimit(3).help(status).textSelection(.enabled)
                 Spacer()
                 Button("Done"){b.showCheck=false}.keyboardShortcut(.cancelAction).disabled(working)
             }
-        }.padding(22).frame(width:595,height:610).onAppear{refresh();recovery=b.locked || b.saveFailed}
-        .onChange(of:b.volunteer){recovery=false;status=""}
+        }.padding(22).frame(width:595,height:610).onAppear{refresh();if b.openTransfer {section = .transfer;b.openTransfer=false}else if b.locked || b.saveFailed {section = .recovery}}
+        .onChange(of:b.volunteer){section = .readiness;status=""}
         .interactiveDismissDisabled(working)
         .alert("Restore this library?",isPresented:Binding(get:{restoreURL != nil},set:{if !$0{restoreURL=nil}}),presenting:restoreURL){url in
             Button("Cancel",role:.cancel){}

@@ -108,6 +108,7 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
     @Published var windows=[CGDirectDisplayID:(feed:Feed,window:NSWindow)]()
     @Published var result=""
     @Published var checking=false
+    var openTransfer=false
     var outputsAfterCheck=false
     @Published var showCheck=false
     @Published var temporary:Deck?
@@ -567,6 +568,9 @@ struct Routing:View{
         }.defaultSize(width:1370,height:850).windowResizability(.contentMinSize)
         .commands{
             CommandGroup(replacing:.saveItem){
+                Button("Transfer Library…"){b.openTransfer=true;b.showCheck=true}
+                    .disabled(b.volunteer || b.showCheck || b.outputs || b.editing != nil || b.bibleOpen || b.listAction != nil || b.songs || b.about || b.showService || b.showLayers)
+                Divider()
                 Button("Save State"){b.rememberDesk(manual:true)}.keyboardShortcut("s")
                     .disabled(b.locked || b.saveFailed || b.editing != nil || b.temporary != nil)
                 Button("Restore Saved State"){b.recallDesk(manual:true)}

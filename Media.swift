@@ -31,7 +31,11 @@ struct Catalog:Codable{
     @Published var message=""
     var locked=false
     nonisolated static let builtins=["All media","Favorites","Images","Videos"]
-    private var revision:Data?
+    private(set) var revision:Data?
+    func acceptTransfer(_ value:Catalog,_ data:Data){
+        revision=data;catalog=value;filter="All media";search=""
+        selected=value.items.first?.id;message=""
+    }
     var defaults:[String]{Self.builtins}
     nonisolated static func check(_ c:Catalog)throws{
         let groups=Set(c.collections)

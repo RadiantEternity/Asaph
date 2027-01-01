@@ -1,4 +1,4 @@
-# Asaph 1.1.5 Alpha for Mac
+# Asaph 1.1.6 Alpha for Mac
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -23,6 +23,16 @@ Choose View → Appearance for Dark, Light or System. Changing the console appea
 - **Volunteer mode** keeps presentation controls available and makes routing read-only. Exit it for setup, recovery or closing output windows. Clear all screens is still available.
 - **?** in the console opens the booth guide for presenting, black screens and recovery. **Check → Library recovery** holds snapshots, restore and export. Console checkpoints remain under File.
 
+## Move to another Mac
+
+1. On the original Mac, choose **File → Transfer Library → Export library and media**. Build 119 users can use **Check → Library recovery → Export with media**. Resolve missing files first.
+2. Copy the entire dated folder to the new Mac. Wait for cloud downloads to finish. Keep the folder private because it may contain licensed material. Leave enough space for incoming media and a backup of the destination.
+3. On the destination running Build 120, go off air. Clear Program, stop audio and timers, close outputs and leave Volunteer mode. Choose **File → Transfer Library → Import library** and select the folder itself. You can also open **Check → Transfer library**.
+4. Review the counts and service name. **Back up and replace** saves a copy of this Mac’s existing library and replaces its presentations, playlists, looks and media catalog. The two libraries stay separate. Keep Asaph open until it reports success. To undo, choose **Show previous libraries** and import the appropriate dated folder.
+5. Review **Check → Service readiness**, verify the service order and play a sample clip. Assign displays on this Mac, test each actual screen and confirm audio before going live.
+
+New folders include checksums for the saved library, catalog, referenced files and posters. Older exports lack these checksums. Use trusted folders only. An unreadable library, missing media or a failed backup can block replacement. Repair the local library first. Original XML Bibles, separate service music, console checkpoints, prior snapshots and Mac settings including output routes stay on the original Mac. Bring the original XML and music files separately. Saved Scripture slides travel with the service.
+
 ## Output Memory
 
 - Open **Outputs** to see the saved destinations. Build 117 startup routes carry over.
@@ -30,7 +40,7 @@ Choose View → Appearance for Dark, Light or System. Changing the console appea
 - If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
 - **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
 
-## First launch · Build 119
+## First launch · Build 120
 
 Asaph starts **Output setup** for a fresh library. Choose **Set up later** for private rehearsal. Existing operators can press Esc to clear Program, leave Volunteer mode and open **Help → Output Setup Assistant**. Stay off air. Assignments take effect immediately. Check each name over the test bars, correct any swapped feeds, then confirm and save. Open **Help → Setup videos and guide** for offline training.
 
@@ -43,7 +53,7 @@ By default, clicking a slide puts it into Program. Turn on Cue first to preview 
 ## Before your first service
 
 1. Quit older Asaph builds. Verify your version in About Asaph. Keep an independent copy of ~/Library/Application Support/Asaph Community before changing versions. Older versions may discard newer settings.
-2. Click Check → Library recovery → Export with media. Choose a folder outside Asaph’s data directory, ideally on another drive. This copies library.json, the media catalog, indexed media, linked assets and available posters. Unlisted files are skipped. Resolve missing media before exporting. It excludes previous snapshots, separate music tracks loaded in Service controls and Mac settings. Check for both `library.json` and the `Media` folder. On a fresh Mac, with Asaph closed, copy those two items into ~/Library/Application Support/Asaph Community. Save a separate backup of any existing destination library first.
+2. Click Check → Library recovery → Export with media. Choose a folder outside Asaph’s data directory, ideally on another drive. This copies library.json, the media catalog, indexed media, linked assets and available posters. Unlisted files are skipped. Resolve missing media before exporting. It excludes previous snapshots, separate music tracks loaded in Service controls and Mac settings. Check for both `library.json` and the `Media` folder. On the new Mac, use File → Transfer Library and select the whole backup folder.
 3. Use Check to inspect the active playlist for missing files. It checks file availability, not cable connections, codecs or sound levels. Verify each output and clip in rehearsal. Enable Volunteer mode after setup to restrict library changes. This toggle prevents accidental edits and has no password. Bible → Show passage allows temporary slides without changing the service.
 4. For a guest presentation, export PowerPoint or Keynote to PDF, then use Import. Each page becomes a still slide. Import runs in the background and targets the playlist selected at the start. Use unlocked PDFs up to 128 MB and 150 pages, with at most 256 MB of converted images. Animations and embedded sound are omitted. Use a multi-page PDF for an announcement loop.
 5. Practice a countdown, loop, worship lyrics, Scripture, a PDF and a video. Right-click a standalone video in the bin and choose Live now · Play once with sound for immediate audio. Rehearse the music path, the emergency clear, and switching back to ProPresenter off air. Keep the booth Mac on power with sleep disabled for the service.
@@ -120,7 +130,7 @@ Click Media or press ⌘⇧M to show or collapse the bottom bin. Drop files from
 - Live now sends standalone media to audience outputs and the Monitor 3G. Standalone videos also fill the Stream frame. Bypass the switcher luma key and take that input full screen for video. Video playback is capped at 30 frames per second. Test clips on your actual TVs before use. Standalone clip audio can be enabled in Service controls.
 - Add to playlist puts an item at the end of the current service. Set as background applies a still image to the currently selected presentation across playlists. Take a slide to show the result. Use Edit → Remove photo to revert to a theme.
 - Star favorites. Click + beside Media bin to make collections such as Sunday or Announcements. Import directly into a selected collection or right-click a thumbnail to change membership. Removing from the bin keeps the stored file so playlist entries continue to work.
-- Back up the entire ~/Library/Application Support/Asaph Community folder with Asaph closed. Include both library.json and Media when transferring to a fresh booth Mac. The application ZIP does not contain your personal media. If the destination has an existing library, back it up and import files through Asaph to avoid overwriting its data.
+- Use **File → Transfer Library** for a move. The application ZIP does not contain your personal media.
 
 ## Weekly playlists
 
