@@ -46,7 +46,7 @@ Standard builds include Sparkle. Local booth presets and optional ATEM builds om
 
 1. Increment the build monotonically. Run the normal booth checks and `bash update-test.sh` after building. That rehearsal signs a temporary copy with a disposable test key and checks both intact and modified files.
 2. Sign, notarize and staple the standard release. Run the usual `ASAPH_TEAM_ID=7674N8TR9H bash package.sh --public`. Packaging now signs a single-release feed using the dedicated key, verifies the target and writes `docs/asaph-alpha.xml`. Preview packaging skips this step.
-3. Publish the exact resulting ZIP as `Asaph-VERSION-Alpha-BUILD-Mac.zip` on the GitHub pre-release tagged `vVERSION-alpha.1`. Never recompress or replace it. Compare the public download byte for byte with the original before announcing it.
+3. Publish the exact resulting ZIP as `Asaph-VERSION-Alpha-BUILD-Mac.zip` on the GitHub pre-release tagged `vVERSION-alpha.2`. Never recompress or replace it. Compare the public download byte for byte with the original before announcing it.
 4. Commit the generated XML unchanged and push to main after verifying the download. This push makes the offer available to installed alpha clients. A code push or a GitHub release alone does not trigger installation. Verify the raw feed matches the signed local file, then test from an older updater-enabled installation on a spare Mac. For a bad build restore the previous signed feed and ship a higher build number.
 
 Keep README download links pointed at the last published build until the new download is verified.

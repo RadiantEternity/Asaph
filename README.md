@@ -3,7 +3,7 @@
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
 macOS 14+ · Apple silicon and Intel · 1.1.7 Alpha · Build 121</p>
 
-**[Download Asaph 1.1.7 Alpha for Mac · Build 121](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.7-alpha.1/Asaph-1.1.7-Alpha-121-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.7-alpha.1)
+**[Download Asaph 1.1.7 Alpha for Mac · Build 121](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.7-alpha.2/Asaph-1.1.7-Alpha-121-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.7-alpha.2)
 
 **New in Build 121** · Install this version manually once. Standard builds check for signed alpha updates when the booth is off air. Use **Asaph → Check for Updates…** to review and install between services. Disable background checks in the same menu. [Update guide](Start%20Here.md#update-asaph)
 

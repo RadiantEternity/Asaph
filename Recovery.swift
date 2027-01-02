@@ -213,6 +213,11 @@ struct Checkup:View{
             }
         }
     }
+    private func replacementMessage(_ transfer:LibraryTransfer) -> String {
+        let verification = transfer.verified ? "Checksums verified." : "Older export without checksums. Use only a trusted copy."
+        let warning = "This replaces \(b.library.lists.count) playlists, \(b.library.decks.count) presentations and the media bin on this Mac. You can reimport the automatic backup. Output routes stay on this Mac."
+        return [transfer.folder.lastPathComponent, transfer.summary, verification, "", warning].joined(separator:"\n")
+    }
     func install(_ transfer:LibraryTransfer){
         guard b.canTransfer,!working else{status="Clear Program and close outputs before importing.";return}
         b.cancelLaunch()
@@ -266,7 +271,7 @@ struct Checkup:View{
                                     Button("Cancel",role:.cancel){}
                                     Button("Back up and replace",role:.destructive){install(transfer)}
                                 }message:{transfer in
-                                    Text(transfer.folder.lastPathComponent+"\n"+transfer.summary+"\n"+(transfer.verified ? "Checksums verified.":"Older export without checksums. Use only a trusted copy.")+"\n\nThis replaces "+String(b.library.lists.count)+" playlists, "+String(b.library.decks.count)+" presentations and the media bin on this Mac. You can reimport the automatic backup. Output routes stay on this Mac.")
+                                    Text(replacementMessage(transfer))
                                 }
                             if showBackups {
                                 Button("Show previous libraries"){NSWorkspace.shared.open(LibraryTransfer.backups)}.disabled(working)
