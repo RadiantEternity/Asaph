@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 id=org.radianteternity.asaph
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 build=$(plutil -extract CFBundleVersion raw Info.plist)
-tag="v$version-alpha.2"
+tag="v$version-alpha.1"
 asset="Asaph-$version-Alpha-$build-Mac.zip"
 stage=$(mktemp -d .build/feed.XXXXXXXX)
 tools=.build/sparkle/bin

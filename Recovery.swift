@@ -288,7 +288,7 @@ struct Checkup:View{
     }
     var body:some View{
         VStack(alignment:.leading,spacing:14){
-            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.7 ALPHA").captionStyle()}
+            HStack{Text("Booth check").font(.title.bold());Spacer();Text("ASAPH 1.1.8 ALPHA").captionStyle()}
             Toggle("Volunteer mode",isOn:$b.volunteer).toggleStyle(.switch).disabled(working || b.importing)
             Text("Locks editing, routing and playlist management. Live controls and Bible search stay available.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
             Divider()

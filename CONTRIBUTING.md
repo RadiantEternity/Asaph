@@ -11,7 +11,7 @@ bash test.sh
 bash build.sh
 ```
 
-Open Release-1.1.7/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
+Open Release-1.1.8/Asaph.app. This is a local ad hoc build. If SwiftUI macro loading fails, use a full Xcode installation or set ASAPH_SDK to a compatible SDK directory. The standalone tools on the development Mac use SDK 26.5.
 
 By default, each operator chooses their own routes. The optional `ASAPH_BOOTH_LOCAL=1 bash build.sh` preset targets the [example booth](Booth%20setup.md). Use a standard build for packaging. After a standard build on Apple silicon, `bash routing-test.sh` lists compatible devices without opening a feed. Use `ASAPH_TEST_CLIP="Evening Tide.mp4" bash media-test.sh` to include the sample clip.
 
@@ -31,7 +31,7 @@ For guide changes, install ReportLab, Pillow and Poppler, then run bash features
 
 Fork the project, create a branch, run the relevant tests and open a pull request. Describe old and new behavior, including what reaches each output. Use sample content for screenshots. Submit only work you have permission to contribute under GPL-3.0-only. Keep vendor notices intact. Report security issues privately.
 
-## 1.1.7 verification
+## 1.1.8 verification
 
 Use a Swift 6 toolchain. All app and test builds enforce complete strict concurrency with warnings as errors. CI builds from the checked-out source without connected hardware. Run the GUI tests locally before a release.
 
@@ -46,7 +46,7 @@ Standard builds include Sparkle. Local booth presets and optional ATEM builds om
 
 1. Increment the build monotonically. Run the normal booth checks and `bash update-test.sh` after building. That rehearsal signs a temporary copy with a disposable test key and checks both intact and modified files.
 2. Sign, notarize and staple the standard release. Run the usual `ASAPH_TEAM_ID=7674N8TR9H bash package.sh --public`. Packaging now signs a single-release feed using the dedicated key, verifies the target and writes `docs/asaph-alpha.xml`. Preview packaging skips this step.
-3. Publish the exact resulting ZIP as `Asaph-VERSION-Alpha-BUILD-Mac.zip` on the GitHub pre-release tagged `vVERSION-alpha.2`. Never recompress or replace it. Compare the public download byte for byte with the original before announcing it.
+3. Publish the exact resulting ZIP as `Asaph-VERSION-Alpha-BUILD-Mac.zip` on the GitHub pre-release tagged `vVERSION-alpha.1`. Never recompress or replace it. Compare the public download byte for byte with the original before announcing it.
 4. Commit the generated XML unchanged and push to main after verifying the download. This push makes the offer available to installed alpha clients. A code push or a GitHub release alone does not trigger installation. Verify the raw feed matches the signed local file, then test from an older updater-enabled installation on a spare Mac. For a bad build restore the previous signed feed and ship a higher build number.
 
 Keep README download links pointed at the last published build until the new download is verified.

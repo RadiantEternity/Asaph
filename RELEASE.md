@@ -1,3 +1,11 @@
+# Asaph 1.1.8 Alpha · Build 122
+
+When switching macOS Spaces with the console full screen, Asaph rechecks Mac display routes and brings valid output windows forward. Routes that no longer match a safe destination close. Blackmagic output uses a separate path.
+
+From Build 121, go off air, clear Program, stop audio and timers, close outputs and panels and leave Volunteer mode. Choose **Asaph → Check for Updates…**. Confirm Build 122 in About Asaph after relaunch. Older builds require the Mac ZIP.
+
+Test before a service. Show a sample Audience slide on an extended display, put the console in full screen, switch desktops and return. Verify the audience picture throughout. Physical multi-display testing remains outstanding.
+
 # Asaph 1.1.7 Alpha · Build 121
 
 Standard Mac builds now check for signed alpha releases while off air. Click **Update available…** or choose **Asaph → Check for Updates…** to review an update and choose when to install. Build 120 and earlier require one manual upgrade.

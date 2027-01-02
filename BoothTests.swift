@@ -44,10 +44,15 @@ import SwiftUI
             b.beginOutputTest()
             b.clickSlide(0)
             precondition(!b.canTestOutputs && b.testTimer==nil && w.contentView is NSHostingView<Output> && hasLight())
+            let content=w.contentView
+            w.orderOut(nil)
+            b.reconcileWindows { _,window in window.frame }
+            precondition(w.isVisible && w.contentView === content && hasLight())
             b.clear()
             precondition(!hasLight())
-            b.windows.removeAll()
-            w.close()
+            b.reconcileWindows { _,_ in nil }
+            precondition(b.windows.isEmpty && !w.isVisible && !b.error.isEmpty)
+            b.error=""
         }
         b.selected=samples[1].id
         print("Audience, Stage and Stream windows passed slide, color bars, timeout and clear checks")

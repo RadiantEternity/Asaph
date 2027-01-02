@@ -153,12 +153,42 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
                 guard let self else{return}
                 self.connections=[:]
                 if self.outputs { self.scanDisplays() }
-                guard !self.windows.isEmpty else{return}
-                self.endOutputTest()
-                for item in self.windows.values {item.window.close()}
-                self.windows.removeAll()
-                self.error="Displays changed. Mac display routes closed. Check assignments before reopening."
+                self.refreshOutputWindows()
             }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(forName:NSWorkspace.activeSpaceDidChangeNotification,object:nil,queue:.main){[weak self] _ in
+            MainActor.assumeIsolated { self?.refreshOutputWindows() }
+        }
+    }
+
+    // A Space change can leave every physical connection intact. Never retarget
+    // an existing output to another display, even if macOS reuses its number.
+    func refreshOutputWindows() {
+        guard !windows.isEmpty else{return}
+        let screens=NSScreen.screens
+        reconcileWindows { id,window in
+            guard let screen=screens.first(where:{$0.outputID==id}),canRoute(screen),
+                  window.identifier?.rawValue==screen.labelKey else{return nil}
+            return screen.frame
+        }
+    }
+    func reconcileWindows(_ frame:(CGDirectDisplayID,NSWindow)->NSRect?) {
+        var removed=false
+        for (id,item) in windows {
+            let window=item.window
+            guard let target=frame(id,window) else {
+                windows.removeValue(forKey:id)
+                window.close()
+                removed=true
+                continue
+            }
+            if window.frame != target {window.setFrame(target,display:true)}
+            window.orderFrontRegardless()
+            window.displayIfNeeded()
+        }
+        if removed {
+            endOutputTest()
+            error="A display changed or became unavailable. Check affected routes in Outputs."
         }
     }
     func save(){
@@ -262,7 +292,9 @@ enum Feed:String,CaseIterable,Identifiable,Codable{
         let w=windows[id]?.window ?? NSWindow(contentRect:screen.frame,styleMask:[.borderless],backing:.buffered,defer:false)
         w.isReleasedWhenClosed=false;w.backgroundColor = .black
         w.ignoresMouseEvents=true;w.level = .screenSaver
-        w.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
+        w.identifier=NSUserInterfaceItemIdentifier(screen.labelKey)
+        w.hidesOnDeactivate=false
+        w.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary,.stationary,.ignoresCycle]
         installFeed(feed,in:w)
         w.setFrame(screen.frame,display:true);windows[id]=(feed,w);w.orderFrontRegardless()
         w.displayIfNeeded()

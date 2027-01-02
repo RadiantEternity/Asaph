@@ -1,11 +1,11 @@
 <p align="center"><img src="AsaphMark.png" width="96" alt="Asaph"></p>
 <h1 align="center">Asaph Alpha</h1>
 <p align="center"><strong>Free, open-source presentation software for churches by Radiant Eternity.</strong><br>
-macOS 14+ · Apple silicon and Intel · 1.1.7 Alpha · Build 121</p>
+macOS 14+ · Apple silicon and Intel · 1.1.8 Alpha · Build 122</p>
 
-**[Download Asaph 1.1.7 Alpha for Mac · Build 121](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.7-alpha.2/Asaph-1.1.7-Alpha-121-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.7-alpha.2)
+**[Download Asaph 1.1.8 Alpha for Mac · Build 122](https://github.com/RadiantEternity/Asaph/releases/download/v1.1.8-alpha.1/Asaph-1.1.8-Alpha-122-Mac.zip)** · [Pre-release notes, source and checksums](https://github.com/RadiantEternity/Asaph/releases/tag/v1.1.8-alpha.1)
 
-**New in Build 121** · Install this version manually once. Standard builds check for signed alpha updates when the booth is off air. Use **Asaph → Check for Updates…** to review and install between services. Disable background checks in the same menu. [Update guide](Start%20Here.md#update-asaph)
+**New in Build 122** · Mac display routes now recheck their destinations when switching Spaces. From Build 121, update using the Asaph menu. Earlier builds need a manual installation. Standard builds check for signed alpha updates when the booth is off air. Use **Asaph → Check for Updates…** to review and install between services. Disable background checks in the same menu. [Update guide](Start%20Here.md#update-asaph)
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -28,7 +28,7 @@ Choose **File → Transfer Library** to export playlists, presentations, themes 
 
 ## Service readiness and output recovery
 
-Open **Check → Service readiness** before a service. Check the picture at each destination, rehearse the sound path and review any missing routes. Choose **?** for the booth guide. [See Build 121 changes](RELEASE.md).
+Open **Check → Service readiness** before a service. Check the picture at each destination, rehearse the sound path and review any missing routes. Choose **?** for the booth guide. [See Build 122 changes](RELEASE.md).
 
 ## Output Memory
 
@@ -37,9 +37,9 @@ Open **Check → Service readiness** before a service. Check the picture at each
 - If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
 - **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
 
-## First launch in 1.1.7 Alpha
+## First launch in 1.1.8 Alpha
 
-Build 121 opens the Output Setup Assistant for a new library. Choose **Set up later** to rehearse privately.
+Build 122 opens the Output Setup Assistant for a new library. Choose **Set up later** to rehearse privately.
 
 1. Choose **Three screens** for the console, room TVs and stream. Choose **Four screens** to add Stage. Two-screen and custom setups are also available.
 2. Assign the connected displays and optional Blackmagic output while off air.
@@ -62,7 +62,7 @@ Read the [booth guide](Booth%20setup.md) for the 1080p30 example, Blackmagic dri
 
 Import your own XMLBIBLE translations, compare verses and choose a feed for each connected screen. See [Start Here](Start%20Here.md) for setup and limitations.
 
-Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 121. Developers can [build from source](CONTRIBUTING.md).
+Unzip the Mac download, drag **Asaph.app** into **Applications** and check **About Asaph** for build 122. Developers can [build from source](CONTRIBUTING.md).
 
 Back up `~/Library/Application Support/Asaph Community` before opening a new build. There are no paid features or subscriptions.
 

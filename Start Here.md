@@ -1,4 +1,4 @@
-# Asaph 1.1.7 Alpha for Mac
+# Asaph 1.1.8 Alpha for Mac
 
 ## Update Asaph
 
@@ -48,7 +48,7 @@ New folders include checksums for the saved library, catalog, referenced files a
 - If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
 - **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
 
-## First launch · Build 121
+## First launch · Build 122
 
 Asaph starts **Output setup** for a fresh library. Choose **Set up later** for private rehearsal. Existing operators can press Esc to clear Program, leave Volunteer mode and open **Help → Output Setup Assistant**. Stay off air. Assignments take effect immediately. Check each name over the test bars, correct any swapped feeds, then confirm and save. Open **Help → Setup videos and guide** for offline training.
 

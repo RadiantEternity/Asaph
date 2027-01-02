@@ -21,7 +21,7 @@ plutil -replace SUPublicEDKey -string "$pub" "$dir/Asaph.app/Contents/Info.plist
 codesign --force --sign - "$dir/Asaph.app"
 asset="$dir/files/Asaph-$version-Alpha-$build-Mac.zip"
 ditto -c -k --keepParent "$dir/Asaph.app" "$asset"
-"$tools/generate_appcast" --ed-key-file "$dir/test-key" --maximum-deltas 0 --download-url-prefix "https://github.com/RadiantEternity/Asaph/releases/download/v$version-alpha.2/" "$dir/files"
+"$tools/generate_appcast" --ed-key-file "$dir/test-key" --maximum-deltas 0 --download-url-prefix "https://github.com/RadiantEternity/Asaph/releases/download/v$version-alpha.1/" "$dir/files"
 feed="$dir/files/asaph-alpha.xml"
 "$tools/sign_update" --ed-key-file "$dir/test-key" --verify "$feed"
 python3 check-feed.py "$feed" "$asset"
