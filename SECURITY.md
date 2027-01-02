@@ -11,3 +11,7 @@ Asaph stores files locally without app-level encryption. Keep backups private. V
 The app keeps hardened runtime enabled and sets `com.apple.security.cs.disable-library-validation` so it can load the separately signed Blackmagic DeckLink framework. This relaxes library validation for the whole process, including when no output is connected. Install Desktop Video from Blackmagic Design and avoid untrusted frameworks. The experimental sandbox test has a different entitlement set.
 
 Session checkpoints include local search terms and selection identifiers. Keep state files and preference exports out of public bug reports.
+
+## Mac update checks
+
+Standard builds starting with 121 request the RadiantEternity/Asaph alpha feed from GitHub over HTTPS. GitHub receives normal connection information. No service content, library data or system profile is attached. Disable background checks in the Asaph menu. The app requires a signed feed with its bundle identifier and verifies the signed archive before extraction. The update signing key is separate from Developer ID and stays outside the repository. Keep both keys private and report suspected compromise through the private reporting channel above.

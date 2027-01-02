@@ -1,3 +1,7 @@
+# Asaph 1.1.7 Alpha · Build 121
+
+Standard Mac builds now check for signed alpha releases while off air. Click **Update available…** or choose **Asaph → Check for Updates…** to review an update and choose when to install. Build 120 and earlier require one manual upgrade.
+
 # Asaph 1.1.6 Alpha · Build 120
 
 ## Move to another Mac

@@ -4,6 +4,12 @@ set -eu
 cd "$(dirname "$0")"
 sdk="${ATEM_SDK:-}"
 flags=()
+updates=0
+if [[ -z "$sdk" && "${ASAPH_BOOTH_LOCAL:-0}" != 1 ]]; then
+  bash sparkle.sh
+  updates=1
+  flags+=(-D ASAPH_UPDATES -F .build/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks Updates.swift)
+fi
 if [[ "${ASAPH_BOOTH_LOCAL:-0}" == 1 ]]; then flags+=(-D BOOTH_LOCAL); fi
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
@@ -40,6 +46,16 @@ lipo -create "$stage/arm64" "$stage/x86_64" -output "$bin/Asaph"
 identity="${ASAPH_SIGN_IDENTITY:--}"
 sign=(--force --options runtime --sign "$identity")
 if [[ "$identity" != - ]]; then sign+=(--timestamp); fi
+if ((updates)); then
+  framework="$app/Contents/Frameworks/Sparkle.framework"
+  mkdir -p "$app/Contents/Frameworks"
+  ditto .build/sparkle/Sparkle.framework "$framework"
+  cp .build/sparkle/LICENSE "$app/Contents/Resources/Sparkle-License.txt"
+  for component in XPCServices/Downloader.xpc XPCServices/Installer.xpc Autoupdate Updater.app; do
+    codesign "${sign[@]}" --preserve-metadata=entitlements "$framework/Versions/B/$component"
+  done
+  codesign "${sign[@]}" "$framework"
+fi
 if [[ -f "$bin/ATEM" ]]; then codesign "${sign[@]}" "$bin/ATEM"; fi
 codesign "${sign[@]}" --entitlements DeckLink.entitlements "$app"
 codesign --verify --deep --strict "$app"

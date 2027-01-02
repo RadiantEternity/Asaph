@@ -541,10 +541,27 @@ struct Routing:View{
         .padding(22).frame(width:586)
     }
 }
+extension Booth {
+    var updateSafe: Bool {
+        canTransfer && !showCheck && !showService && !showLayers && !about && !bibleOpen &&
+        !outputs && !songs && editing == nil && listAction == nil && temporary == nil && error.isEmpty
+    }
+}
 #if !ASAPH_TESTS
 @main struct Asaph:App{
     @StateObject var b=Booth()
+    #if ASAPH_UPDATES
+    @ObservedObject private var updates = Updates.shared
+    @AppStorage("checkAsaphUpdates") private var automatic = true
+    #endif
     @AppStorage("appearance") var appearance="Dark"
+    private var updateInProgress: Bool {
+        #if ASAPH_UPDATES
+        updates.reviewing
+        #else
+        false
+        #endif
+    }
     var body:some Scene{
         Window("Asaph • Presentation console",id:"console"){
             Console(b:b).preferredColorScheme(appearance=="System" ? nil : appearance=="Light" ? .light : .dark).onAppear{
@@ -553,6 +570,9 @@ struct Routing:View{
                 guard b.monitor==nil else{return}
                 b.beginSession()
                 b.monitor=NSEvent.addLocalMonitorForEvents(matching:.keyDown){e in
+                    #if ASAPH_UPDATES
+                    if updates.reviewing { return e }
+                    #endif
                     if e.modifierFlags.contains([.command,.shift]),e.charactersIgnoringModifiers?.lowercased()=="k"{if !b.volunteer{b.closeAll()};return nil}
                     guard !b.about,!b.showCheck,!b.showService,!b.showLayers,!b.bibleOpen,b.listAction==nil,!b.outputs,!b.songs,b.editing==nil,b.error.isEmpty,NSApp.keyWindow?.attachedSheet==nil,!(NSApp.keyWindow?.firstResponder is NSTextView),e.modifierFlags.intersection([.command,.option,.control]).isEmpty else{return e}
                     switch e.keyCode{
@@ -565,21 +585,39 @@ struct Routing:View{
                     return nil
                 }
             }.onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)){_ in b.endSession()}.onDisappear{b.endSession();b.clear();b.closeAll();if let m=b.monitor{NSEvent.removeMonitor(m);b.monitor=nil}}
+            #if ASAPH_UPDATES
+            .disabled(updates.reviewing)
+            .task(id:automatic) {
+                updates.start(b)
+                while automatic && !Task.isCancelled {
+                    updates.probe()
+                    try? await Task.sleep(for:.seconds(60))
+                }
+            }
+            #endif
         }.defaultSize(width:1370,height:850).windowResizability(.contentMinSize)
         .commands{
             CommandGroup(replacing:.saveItem){
                 Button("Transfer Library…"){b.openTransfer=true;b.showCheck=true}
-                    .disabled(b.volunteer || b.showCheck || b.outputs || b.editing != nil || b.bibleOpen || b.listAction != nil || b.songs || b.about || b.showService || b.showLayers)
+                    .disabled(updateInProgress || b.volunteer || b.showCheck || b.outputs || b.editing != nil || b.bibleOpen || b.listAction != nil || b.songs || b.about || b.showService || b.showLayers)
                 Divider()
                 Button("Save State"){b.rememberDesk(manual:true)}.keyboardShortcut("s")
-                    .disabled(b.locked || b.saveFailed || b.editing != nil || b.temporary != nil)
+                    .disabled(updateInProgress || b.locked || b.saveFailed || b.editing != nil || b.temporary != nil)
                 Button("Restore Saved State"){b.recallDesk(manual:true)}
-                    .disabled(b.program != nil || b.mode != nil || b.volunteer || b.editing != nil || b.locked || b.saveFailed)
+                    .disabled(updateInProgress || b.program != nil || b.mode != nil || b.volunteer || b.editing != nil || b.locked || b.saveFailed)
             }
             CommandGroup(replacing:.appInfo){
 
-                Button("About Asaph"){b.about=true}.disabled(b.showCheck || b.showService || b.bibleOpen || b.outputs || b.songs || b.editing != nil || b.listAction != nil)
+                Button("About Asaph"){b.about=true}.disabled(updateInProgress || b.showCheck || b.showService || b.bibleOpen || b.outputs || b.songs || b.editing != nil || b.listAction != nil)
             }
+            #if ASAPH_UPDATES
+            CommandGroup(after:.appInfo) {
+                Button(b.updateSafe ? "Check for Updates…" : "Updates paused — go off air and close panels") { updates.check() }
+                    .disabled(!b.updateSafe || !updates.ready || updates.reviewing)
+                Toggle("Check for Updates Automatically",isOn:$automatic)
+                    .disabled(updateInProgress || b.volunteer)
+            }
+            #endif
             CommandGroup(after:.toolbar){
                 Picker("Appearance",selection:$appearance){
                     ForEach(["System","Light","Dark"],id:\.self){Text($0)}
@@ -587,7 +625,7 @@ struct Routing:View{
             }
             CommandGroup(replacing:.help){
                 Button("Output Setup Assistant…"){b.openSetup()}
-                    .disabled(!b.setupReady || b.outputs || b.about || b.showCheck || b.bibleOpen || b.songs || b.editing != nil || b.listAction != nil)
+                    .disabled(updateInProgress || !b.setupReady || b.outputs || b.about || b.showCheck || b.bibleOpen || b.songs || b.editing != nil || b.listAction != nil)
                 Menu("Setup videos and guide"){
                     ForEach(SetupFiles.allCases){file in Button(file.title){file.open()}}
                 }

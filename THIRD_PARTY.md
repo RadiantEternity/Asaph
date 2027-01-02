@@ -8,3 +8,7 @@ Radiant Eternity develops Asaph. Original Asaph software is licensed under [GNU 
 - The ProPresenter reader references the [community file schema](https://github.com/greyshirtguy/ProPresenter7-Proto/tree/master/Proto7.16.2). Product names identify compatible formats and devices. This project is independent of those vendors.
 
 For the sample motion background see Sample.swift. For artwork and the feature guide see FeatureList.py and Icon.swift.
+
+## Sparkle
+
+Standard Mac builds include [Sparkle 2.11.2](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.2) for software updates. Its license and acknowledgements ship in Asaph.app/Contents/Resources/Sparkle-License.txt.

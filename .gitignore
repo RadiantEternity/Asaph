@@ -33,3 +33,4 @@ Media/
 *.xml
 *.ewb
 Bibles/
+!/docs/asaph-alpha.xml

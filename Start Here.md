@@ -1,4 +1,12 @@
-# Asaph 1.1.6 Alpha for Mac
+# Asaph 1.1.7 Alpha for Mac
+
+## Update Asaph
+
+Install the first updater-enabled release manually in Applications. Standard builds check GitHub quietly when first eligible each launch and about once a day while running. Turn off **Asaph → Check for Updates Automatically** for an offline booth. An internet connection is only needed for checking and downloading updates.
+
+Between services, back up your library. Leave Volunteer mode, clear Program, stop audio and timers, close outputs and panels, and finish any imports or edits. Resolve save errors. Click **Update available…** in the footer or **Asaph → Check for Updates…**. Choose whether to install and relaunch, or dismiss the offer. After updating, verify the build in About Asaph and rehearse before going live.
+
+If a check fails, keep using the installed version. Retry later or download the official Mac ZIP from GitHub. Never override a signature warning.
 
 **Alpha testing only.** Rehearse off air with a copy of your library. Keep a working backup presentation system ready. This build has not been verified on Intel hardware or with a physical Monitor 3G.
 
@@ -27,7 +35,7 @@ Choose View → Appearance for Dark, Light or System. Changing the console appea
 
 1. On the original Mac, choose **File → Transfer Library → Export library and media**. Build 119 users can use **Check → Library recovery → Export with media**. Resolve missing files first.
 2. Copy the entire dated folder to the new Mac. Wait for cloud downloads to finish. Keep the folder private because it may contain licensed material. Leave enough space for incoming media and a backup of the destination.
-3. On the destination running Build 120, go off air. Clear Program, stop audio and timers, close outputs and leave Volunteer mode. Choose **File → Transfer Library → Import library** and select the folder itself. You can also open **Check → Transfer library**.
+3. On the destination running Build 120 or later, go off air. Clear Program, stop audio and timers, close outputs and leave Volunteer mode. Choose **File → Transfer Library → Import library** and select the folder itself. You can also open **Check → Transfer library**.
 4. Review the counts and service name. **Back up and replace** saves a copy of this Mac’s existing library and replaces its presentations, playlists, looks and media catalog. The two libraries stay separate. Keep Asaph open until it reports success. To undo, choose **Show previous libraries** and import the appropriate dated folder.
 5. Review **Check → Service readiness**, verify the service order and play a sample clip. Assign displays on this Mac, test each actual screen and confirm audio before going live.
 
@@ -40,7 +48,7 @@ New folders include checksums for the saved library, catalog, referenced files a
 - If a device was disconnected at startup, reconnect it and choose **Restore saved outputs** off air. Clear Program, stop timers and tests, and exit Volunteer mode first. Matching feeds stay open. If assignments conflict, **Close all outputs** stops every feed before you restore.
 - **Forget saved outputs** asks for confirmation. It leaves current feeds running and disables automatic startup.
 
-## First launch · Build 120
+## First launch · Build 121
 
 Asaph starts **Output setup** for a fresh library. Choose **Set up later** for private rehearsal. Existing operators can press Esc to clear Program, leave Volunteer mode and open **Help → Output Setup Assistant**. Stay off air. Assignments take effect immediately. Check each name over the test bars, correct any swapped feeds, then confirm and save. Open **Help → Setup videos and guide** for offline training.
 

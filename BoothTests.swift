@@ -290,7 +290,7 @@ import SwiftUI
         while b.program?.index==0 && Date()<loopDeadline {
             RunLoop.main.run(until:Date().addingTimeInterval(0.025))
         }
-        precondition(b.program?.index==1)
+        precondition(!b.updateSafe && b.program?.index==1)
         b.take(3);precondition(b.mode==nil && b.program?.index==3)
         b.run(.speaker,60);b.take(2)
         precondition(b.mode == .speaker && b.runTitle=="01:00")
@@ -302,15 +302,20 @@ import SwiftUI
         let wav=URL(fileURLWithPath:".build/silent.wav")
         b.sound.level=0;b.sound.load(wav);b.sound.toggle()
         RunLoop.main.run(until:Date().addingTimeInterval(0.35))
-        precondition(b.sound.audio != nil && b.sound.playing && b.sound.position>0)
+        precondition(!b.updateSafe && b.sound.audio != nil && b.sound.playing && b.sound.position>0)
         b.clear();precondition(!b.sound.playing && b.sound.position==0)
         try snap(ServicePanel(b:b),470,590,"Service")
         print("Loop, manual override, stage timer, countdown, silent audio and clear passed")
         try Vault.snapshot()
         let prior=Vault.saves.first!,good=b.library
+        precondition(b.updateSafe)
+        b.tvOn=true;precondition(!b.updateSafe);b.tvOn=false
+        b.saveFailed=true;precondition(!b.updateSafe);b.saveFailed=false
+        b.showCheck=true;precondition(!b.updateSafe);b.showCheck=false
+        b.outputs=true;precondition(!b.updateSafe);b.outputs=false
         b.add(Deck(title:"Later",slides:[Slide("Later","Test")]))
         b.volunteer=true
-        precondition(!b.safeToRestore)
+        precondition(!b.updateSafe && !b.safeToRestore)
         b.volunteer=false
         try b.restore(prior)
         precondition(b.library.decks==good.decks)
@@ -332,7 +337,7 @@ import SwiftUI
         let originalList=b.library.current
         let oldCount=b.library.decks.count
         b.startImport([pageURL])
-        precondition(b.importing && !b.safeToRestore)
+        precondition(b.importing && !b.updateSafe && !b.safeToRestore)
         b.library.create("While importing",[])
         b.queued=1
         let deadline=Date().addingTimeInterval(10)

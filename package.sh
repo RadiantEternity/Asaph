@@ -56,3 +56,6 @@ ditto -x -k "$stage/package.zip" "$stage/verify"
 verify "$stage/verify/Asaph.app"
 mv "$stage/package.zip" "$archive"
 shasum -a 256 "$archive"
+if ((public)); then
+  bash update-feed.sh
+fi

@@ -14,7 +14,7 @@ struct AboutAsaph:View {
             VStack(spacing:5){
                 Text("Asaph").font(.system(size:32,weight:.bold))
                 Text("Presentation software for churches.").font(.title3)
-                Text("1.1.6 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "120")).fontWeight(.semibold).foregroundStyle(amber)
+                Text("1.1.7 Alpha  ·  Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "121")).fontWeight(.semibold).foregroundStyle(amber)
                 Text("For rehearsal. Keep a backup ready.").foregroundStyle(muted)
             }
             Divider()
@@ -115,6 +115,9 @@ struct DeskFooter:View{
             Text(b.feeds.isEmpty ? "Rehearsal" : "Outputs on").bold()
             Text(b.feeds.isEmpty ? "No external screens" : b.feeds.joined(separator:" · ")).foregroundStyle(muted).lineLimit(1)
             Spacer()
+            #if ASAPH_UPDATES
+            UpdateNotice(b:b)
+            #endif
             if !b.stateNotice.isEmpty{Text(b.stateNotice).lineLimit(1).foregroundStyle(muted)}
             if b.locked || b.saveFailed{
 
